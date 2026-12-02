@@ -309,8 +309,12 @@ protocolo de DevTools, con emulación de móvil (390 × 844) en los dos temas.
 - [x] **Probar los avisos con dos cuentas** (17/11/2026). Una cuenta de prueba propuso una
       casa y el aviso llegó al móvil con Rural69 cerrada del todo. Ejercitó de una vez el
       disparador, el tiempo real, el webhook, la firma VAPID y el service worker.
-- [ ] Borrar la cuenta de prueba `jgompil+prueba@gmail.com` en *Authentication → Users*.
-      Mientras exista cuenta como una persona más del grupo y recibe todos los avisos.
+- [x] ~~Borrar la cuenta de prueba `jgompil+prueba@gmail.com`.~~ **Se queda** (Javi,
+      02/12/2026): no molesta y sirve para seguir probando mientras se desarrolla. Que
+      cuente como una persona más del grupo y reciba todos los avisos es justo lo que la
+      hace útil: es el segundo móvil. Lo único que hay que recordar es que **suma** —en
+      «¿Quién viene?», en las cantidades de la compra y en el reparto— si alguna vez
+      cuadran mal los números.
 - [x] Volver a pasar `supabase/15_recordatorios.sql` (18/11/2026) para que el
       recordatorio suene a las 8:00 **de España** y no a las 8:00 UTC.
 - [x] Pasar los archivos 15, 16, 17 y 18 en el SQL Editor (18/11/2026). Comprobado uno
