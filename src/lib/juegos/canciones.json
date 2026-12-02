@@ -6436,5 +6436,45 @@
   "estilo": "pop",
   "esp": true,
   "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/62/9c/c8/629cc8a9-b874-78d7-4a6d-6c6a1bfee2bc/mzaf_3096090344290662896.plus.aac.p.m4a"
+ },
+ {
+  "id": 1576574977,
+  "titulo": "These Boots Are Made for Walkin'",
+  "alias": [],
+  "artista": "Nancy Sinatra",
+  "anyo": 1966,
+  "estilo": "pop",
+  "esp": false,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/34/3e/31/343e31db-9746-9ef2-602a-ac16513f0429/mzaf_14538077395875273996.plus.aac.p.m4a"
+ },
+ {
+  "id": 1613335113,
+  "titulo": "Hay que venir al sur",
+  "alias": [],
+  "artista": "Raffaella Carrà",
+  "anyo": 1978,
+  "estilo": "pop",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9f/68/17/9f681747-eefe-004f-c025-5d7420fa2bc8/mzaf_15225312048775362990.plus.aac.p.m4a"
+ },
+ {
+  "id": 1550191532,
+  "titulo": "Wellerman",
+  "alias": [],
+  "artista": "Nathan Evans",
+  "anyo": 2021,
+  "estilo": "pop",
+  "esp": false,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c1/00/72/c10072bd-c429-1f60-b1a5-b5d03ccf2589/mzaf_3659292008784958040.plus.aac.p.m4a"
+ },
+ {
+  "id": 1731060242,
+  "titulo": "El jefe",
+  "alias": [],
+  "artista": "Shakira & Fuerza Regida",
+  "anyo": 2023,
+  "estilo": "pop",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e9/08/82/e9088227-f5fd-04d1-c7e9-d50644757c44/mzaf_17544196161752467332.plus.aac.p.m4a"
  }
 ]

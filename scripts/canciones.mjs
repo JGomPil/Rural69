@@ -767,6 +767,22 @@ const CANCIONES = [
   // La sintonía del programa de cocina del 84. La cantan los dos, así
   // que va firmada por los dos aunque Javi la pidiera como de Sabina.
   { id: 1477749502, titulo: 'Con las manos en la masa', artista: 'Vainica Doble y Joaquín Sabina', anyo: 1984, esp: true },
+  // --- Tercera tanda de la casa --------------------------------------
+  // De seis pedidas ya estaban dos: el «Rolling In the Deep» y el
+  // «Clint Eastwood». Estas cuatro son las que faltaban, y dos van por
+  // identificador por los dos motivos que ya conocemos.
+  { titulo: "These Boots Are Made for Walkin'", artista: 'Nancy Sinatra', anyo: 1966 },
+  // Italiana, pero esta la canta en español y es de las de sobremesa.
+  { titulo: 'Hay que venir al sur', artista: 'Raffaella Carrà', anyo: 1978, esp: true },
+  // La del sea shanty que dio la vuelta al mundo. A pelo porque por
+  // título gana el dúo con Santiano, que no es la que se oyó: la suya
+  // se llama «Wellerman (Sea Shanty)» y pierde el punto del título
+  // exacto contra un «Wellerman» pelado que es otra grabación.
+  { id: 1550191532, titulo: 'Wellerman', artista: 'Nathan Evans', anyo: 2021 },
+  // Y esta porque el buscador no la devuelve de ninguna manera, ni
+  // poniéndole el disco: está en la tienda, pero solo aparece mirando el
+  // disco entero con /lookup, que es de donde sale este número.
+  { id: 1731060242, titulo: 'El jefe', artista: 'Shakira & Fuerza Regida', anyo: 2023, esp: true },
 ]
 
 /** Quita acentos, signos y mayúsculas: se compara lo que suena. */

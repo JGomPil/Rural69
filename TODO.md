@@ -435,7 +435,7 @@ rodado, saldrá solo durante la escapada, igual que el panel.
       cero para la música y la ronda sigue abierta, que la gente no deja de decir
       títulos porque pite un teléfono.
       (`src/lib/juegos/musica.ts`, `bandas.ts`, `bandas.json`)
-- [x] **¿Qué canción suena?** El mismo juego con otro repertorio: 640 canciones de
+- [x] **¿Qué canción suena?** El mismo juego con otro repertorio: 644 canciones de
       pop y rock, del rock and roll a hoy, un tercio en español y un tercio de rock
       duro, heavy y grunge, por `scripts/canciones.mjs`. Se puede acotar lo que suena,
       en tres grupos: por estilo —rock, heavy, pop, rap y reguetón—, por época —seis
@@ -477,7 +477,11 @@ rodado, saldrá solo durante la escapada, igual que el panel.
       detrás—, el «Vamos a contar mentiras» y el «Con las manos en la masa». Lo del
       identificador salió de descubrir que el BUSCADOR de la tienda miente en
       `previewUrl`: devuelve vacío lo que, mirado de frente con `/lookup`, sí tiene
-      los treinta segundos. El script vuelve a leer de la ficha lo que se
+      los treinta segundos. En la tercera tanda, de seis pedidas ya estaban dos, y de
+      las cuatro que entraron dos van por identificador: el «Wellerman» porque por
+      título gana el dúo con Santiano y no la del sea shanty de medio mundo, y el «El
+      jefe» de Shakira porque el buscador no la devuelve de ninguna manera —está en la
+      tienda, pero solo aparece mirando el disco entero—. El script vuelve a leer de la ficha lo que se
       escribe a mano —los alias y el idioma— al reutilizar lo ya resuelto; antes
       cambiar un alias no servía de nada sin rehacer las seiscientas contra la
       tienda. El remate del reloj —parar la música y
