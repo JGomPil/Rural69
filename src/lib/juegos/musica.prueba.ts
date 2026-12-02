@@ -10,6 +10,7 @@ import {
   nuevaPartida,
   otraPartida,
   restanteDe,
+  resumen,
   sacaPistaDe,
   siguiente,
   tomaElMando,
@@ -257,6 +258,88 @@ describe('cerrar la ronda', () => {
         { nombre: 'Javi', puntos: 2 },
       ]),
     ).toBe('Vero (3), Leo (1) y Javi (2)')
+  })
+})
+
+describe('las cuentas del remate', () => {
+  /** Tres rondas: una la sacan dos, otra la saca uno, y otra se escapa. */
+  const partidaEntera = () => {
+    let p = apunta(empieza(), 1, 3, 2_000_000)
+    p = apunta(p, 2, 1, 2_010_000)
+    p = siguiente(cierra(p, 2_020_000), saca, azarFijo([0.5]), 2_030_000)
+    p = siguiente(cierra(apunta(p, 1, 2, 2_040_000), 2_050_000), saca, azarFijo([0.9]), 2_060_000)
+    return cierra(p, 2_070_000)
+  }
+
+  it('guarda cada ronda cerrada, y no solo la frase', () => {
+    const p = partidaEntera()
+    expect(p.hechas).toHaveLength(3)
+    expect(p.hechas[0].aciertos).toEqual([
+      { nombre: 'Vero', puntos: 3 },
+      { nombre: 'Leo', puntos: 1 },
+    ])
+    expect(p.hechas[2].aciertos).toEqual([])
+    // Y en el orden en que se jugaron, al contrario que la historia.
+    expect(p.hechas[0].titulo).not.toBe(p.hechas[1].titulo)
+    expect(p.historia[0]).toContain('Nadie')
+  })
+
+  it('cuenta las de la mesa y dice cuáles se escaparon', () => {
+    const r = resumen(partidaEntera(), 3)
+    expect(r.jugadas).toBe(3)
+    expect(r.sacadas).toBe(2)
+    expect(r.escapadas).toHaveLength(1)
+    // Con su nombre, que es lo que pregunta la mesa al acabar.
+    expect(r.escapadas[0].titulo).toBeTruthy()
+    expect(r.escapadas[0].aciertos).toEqual([])
+  })
+
+  it('cuenta lo de cada uno: puntos, cuántas sacó y cuántas al máximo', () => {
+    const r = resumen(partidaEntera(), 3)
+    const vero = r.gente.find((g) => g.nombre === 'Vero')
+    expect(vero).toEqual({ nombre: 'Vero', puntos: 5, sacadas: 2, plenos: 1 })
+    expect(r.gente.find((g) => g.nombre === 'Leo')).toEqual({
+      nombre: 'Leo',
+      puntos: 1,
+      sacadas: 1,
+      plenos: 0,
+    })
+    expect(r.gente.find((g) => g.nombre === 'Javi')?.sacadas).toBe(0)
+    expect(r.ganadores).toEqual(['Vero'])
+  })
+
+  it('con el mismo orden que el marcador de siempre', () => {
+    const p = partidaEntera()
+    expect(resumen(p, 3).gente.map((g) => g.nombre)).toEqual(clasificacion(p).map((j) => j.nombre))
+  })
+
+  it('sin escala, el tope es uno y todas son plenos', () => {
+    const p = cierra(apunta(empieza(), 1, 1, 2_000_000), 2_010_000)
+    expect(resumen(p).gente.find((g) => g.nombre === 'Vero')).toEqual({
+      nombre: 'Vero',
+      puntos: 1,
+      sacadas: 1,
+      plenos: 1,
+    })
+  })
+
+  it('empatados arriba, ganan los dos; y si nadie puntuó, nadie gana', () => {
+    let p = apunta(empieza(), 1, 2, 2_000_000)
+    p = cierra(apunta(p, 2, 2, 2_010_000), 2_020_000)
+    expect(resumen(p, 3).ganadores).toEqual(['Leo', 'Vero'])
+    expect(resumen(cierra(empieza(), 2_000_000), 3).ganadores).toEqual([])
+  })
+
+  it('otra partida empieza las cuentas de cero', () => {
+    const p = otraPartida(partidaEntera(), saca, azarFijo([0]), 3_000_000) as Partida
+    expect(p.hechas).toEqual([])
+    expect(resumen(p, 3)).toMatchObject({ jugadas: 0, sacadas: 0, ganadores: [] })
+  })
+
+  it('y una partida recién empezada no tiene nada que contar', () => {
+    const r = resumen(empieza(), 3)
+    expect(r).toMatchObject({ jugadas: 0, sacadas: 0, escapadas: [], ganadores: [] })
+    expect(r.gente.every((g) => g.sacadas === 0)).toBe(true)
   })
 })
 

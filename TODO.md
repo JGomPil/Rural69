@@ -433,7 +433,12 @@ rodado, saldrá solo durante la escapada, igual que el panel.
       veinte peticiones por minuto por IP. Suena en un solo móvil, y ese mismo lleva el
       mando; si se va, cualquiera lo recoge. El reloj no cierra la ronda: al llegar a
       cero para la música y la ronda sigue abierta, que la gente no deja de decir
-      títulos porque pite un teléfono.
+      títulos porque pite un teléfono. Al acabar, el remate: quién ganó, lo que se llevó
+      cada uno con cuántas sacó, y **la lista de las que se escaparon** con su nombre y
+      su año, que es lo primero que pregunta la mesa. Para eso la partida guarda cada
+      ronda cerrada en crudo (`hechas`) además de la frase de la historia: las cuentas no
+      se sacan leyendo la frase al revés. Lo que no hay son los fallos de cada uno —el
+      juego no apunta quién gritó mal, porque en el salón tampoco lo apunta nadie—.
       (`src/lib/juegos/musica.ts`, `bandas.ts`, `bandas.json`)
 - [x] **¿Qué canción suena?** El mismo juego con otro repertorio: 667 canciones de
       pop y rock, del rock and roll a hoy, un tercio en español y un tercio de rock

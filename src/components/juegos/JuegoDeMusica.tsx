@@ -84,7 +84,7 @@ export function JuegoDeMusica({
   // reglas —la ficha vivía en otro sitio—, así que se da por terminada y la
   // mesa vuelve a la pantalla de empezar.
   const yaLimpiada = useRef(false)
-  const vieja = mesa.partida !== null && mesa.partida.version !== 6
+  const vieja = mesa.partida !== null && mesa.partida.version !== 7
   useEffect(() => {
     if (!vieja || yaLimpiada.current) return
     yaLimpiada.current = true

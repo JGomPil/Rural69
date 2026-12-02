@@ -98,6 +98,27 @@ export interface Apunte {
   puntos: number
 }
 
+/**
+ * Una ronda ya cerrada, guardada como datos y no como frase.
+ *
+ * De cada ronda queda también una línea escrita en `historia` —«Vero (3)
+ * y Leo (1) sacaron «Jolene».»—, pero eso es para leerlo, no para contar
+ * con ello: sacar las cuentas del remate de ahí obligaría a leer la
+ * frase al revés, y la frase está hecha para la mesa, no para el código.
+ * Así que la ronda se guarda además entera y en crudo.
+ *
+ * Se queda el título, el año y el pie de la pista y no la pista: lo único
+ * que hace falta al final es poder decir CUÁL era la que nadie sacó, y la
+ * URL del sonido caduca.
+ */
+export interface Hecha {
+  titulo: string
+  anyo: number
+  pie: string
+  /** Vacía quiere decir que esa se escapó. */
+  aciertos: Apunte[]
+}
+
 export type Fase = 'sonando' | 'resuelta' | 'fin'
 
 /**
@@ -133,9 +154,10 @@ export interface Partida {
    * `ronda.banda`; la 3, la ficha convertida en `Pista` para los dos
    * juegos; la 4 añade el montón elegido; la 5, el paso de destapar y
    * los puntos de uno a tres; la 6, la lista de apuntados, que antes
-   * era un nombre y un número sueltos.
+   * era un nombre y un número sueltos; la 7, las rondas guardadas en
+   * crudo para poder echar las cuentas del remate.
    */
-  version: 6
+  version: 7
   /** Hora del envío. La mesa compartida la necesita para el desfase. */
   emitido: number
   jugadores: Jugador[]
@@ -159,6 +181,8 @@ export interface Partida {
    */
   categoria: string | null
   historia: string[]
+  /** Las rondas cerradas, en el orden en que se jugaron. */
+  hechas: Hecha[]
 }
 
 export interface Opciones {
@@ -182,7 +206,7 @@ export function nuevaPartida(
   const pista = saca([], azar)
   if (!pista) return null
   return {
-    version: 6,
+    version: 7,
     emitido: ahora,
     jugadores: o.nombres.map((nombre) => ({ nombre, puntos: 0 })),
     usadas: [pista.id],
@@ -197,6 +221,7 @@ export function nuevaPartida(
     moderador: o.moderador,
     categoria: o.categoria,
     historia: [],
+    hechas: [],
   }
 }
 
@@ -278,7 +303,14 @@ export function cierra(p: Partida, ahora = Date.now()): Partida {
     aciertos.length === 0
       ? `Nadie sacó «${pista.titulo}».`
       : `${comoSeLeen(aciertos)} ${aciertos.length > 1 ? 'sacaron' : 'sacó'} «${pista.titulo}».`
-  return { ...p, emitido: ahora, fin: null, fase: 'resuelta', historia: [linea, ...p.historia] }
+  return {
+    ...p,
+    emitido: ahora,
+    fin: null,
+    fase: 'resuelta',
+    historia: [linea, ...p.historia],
+    hechas: [...p.hechas, { titulo: pista.titulo, anyo: pista.anyo, pie: pista.pie, aciertos }],
+  }
 }
 
 /**
@@ -341,6 +373,7 @@ export function otraPartida(
     fin: null,
     fase: 'sonando',
     historia: [],
+    hechas: [],
   }
 }
 
@@ -378,6 +411,71 @@ export function restanteDe(p: Partida, desfase = 0, ahora = Date.now()): number 
 
 export function clasificacion(p: Partida): Jugador[] {
   return [...p.jugadores].sort((a, b) => b.puntos - a.puntos || a.nombre.localeCompare(b.nombre))
+}
+
+/** Lo que se lleva uno al acabar la partida. */
+export interface Marca {
+  nombre: string
+  puntos: number
+  /** En cuántas rondas se la apuntaron. */
+  sacadas: number
+  /** De esas, en cuántas se llevó lo máximo que vale un acierto. */
+  plenos: number
+}
+
+/** Las cuentas del remate. */
+export interface Resumen {
+  /** Rondas cerradas. Son menos que `rondas` si se cortó antes. */
+  jugadas: number
+  /** En cuántas la sacó alguien. */
+  sacadas: number
+  /** Las que no sacó nadie, en orden de juego, para poder decirlas. */
+  escapadas: Hecha[]
+  gente: Marca[]
+  /** Los que empatan arriba. Vacío si nadie puntuó. */
+  ganadores: string[]
+}
+
+/**
+ * Echa las cuentas de la partida para el remate.
+ *
+ * `tope` es lo máximo que vale un acierto en este juego —tres en las
+ * canciones, uno en las pelis— y sirve para contar los plenos: las que
+ * alguien se llevó con título, grupo y además cantándola. Sin escala no
+ * hay plenos que contar, y la pantalla no los pinta.
+ *
+ * Lo que NO hay aquí, y no se puede inventar, son los fallos de cada
+ * uno: el juego no apunta quién gritó mal, porque en el salón tampoco
+ * lleva nadie esa cuenta —se grita a la vez y el que no la saca no deja
+ * rastro—. Lo que sí se sabe es cuántas se le escaparon a la mesa
+ * entera, que es la cuenta que de verdad se comenta luego.
+ */
+export function resumen(p: Partida, tope = 1): Resumen {
+  const cuenta = new Map<string, Marca>()
+  for (const j of p.jugadores) {
+    cuenta.set(j.nombre, { nombre: j.nombre, puntos: j.puntos, sacadas: 0, plenos: 0 })
+  }
+  for (const h of p.hechas) {
+    for (const a of h.aciertos) {
+      const marca = cuenta.get(a.nombre)
+      // Un apuntado que ya no está en la lista de jugadores no debería
+      // poder pasar —se apunta por sitio—, pero si pasa no se cuenta.
+      if (!marca) continue
+      marca.sacadas++
+      if (a.puntos >= tope) marca.plenos++
+    }
+  }
+  // El mismo orden que el marcador de siempre, para que no cambien los
+  // puestos entre una pantalla y otra.
+  const gente = [...cuenta.values()].sort((a, b) => b.puntos - a.puntos || a.nombre.localeCompare(b.nombre))
+  const mejor = gente[0]?.puntos ?? 0
+  return {
+    jugadas: p.hechas.length,
+    sacadas: p.hechas.filter((h) => h.aciertos.length > 0).length,
+    escapadas: p.hechas.filter((h) => h.aciertos.length === 0),
+    gente,
+    ganadores: mejor > 0 ? gente.filter((g) => g.puntos === mejor).map((g) => g.nombre) : [],
+  }
 }
 
 // --- El repertorio ----------------------------------------------------
@@ -431,7 +529,7 @@ export function trastosDe(llave: string) {
         const crudo = localStorage.getItem(llave)
         if (!crudo) return null
         const p = JSON.parse(crudo) as Partida
-        return p.version === 6 ? p : null
+        return p.version === 7 ? p : null
       } catch {
         return null
       }

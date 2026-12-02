@@ -79,6 +79,11 @@ export function QueCancionSuena() {
             El trozo lo elige la tienda, no nosotros: en una canción casi siempre cae el estribillo,
             que es justo lo que delata. Un tercio del repertorio es en español.
           </p>
+          <p>
+            <strong>Y al acabar, las cuentas.</strong> Sale quién ganó, lo que se llevó cada uno y
+            cuántas sacó, y la lista de las que no sacó nadie con su nombre y su año: que es lo
+            primero que se pregunta cuando se apaga la música.
+          </p>
           <p className="text-suave">
             La música son las previsualizaciones de la tienda de Apple, las mismas que suenan al
             mirar una canción antes de comprarla. No se guarda nada: el móvil que hace de altavoz va

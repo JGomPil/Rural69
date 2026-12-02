@@ -10,12 +10,13 @@ import {
   RefreshCw,
   SkipForward,
   Trophy,
+  Users,
   Volume2,
   X,
 } from 'lucide-react'
 import { Boton } from '../ui/Boton'
 import { Tarjeta } from '../ui/Varios'
-import { acierto, despiertaElSonido, mantenLaPantalla, quesito, tic, timbre } from '../../lib/juegos/sonido'
+import { despiertaElSonido, fanfarria, mantenLaPantalla, quesito, tic, timbre } from '../../lib/juegos/sonido'
 import {
   apunta,
   arrancaElReloj,
@@ -26,6 +27,7 @@ import {
   destapa,
   refrescaElSonido,
   restanteDe,
+  resumen,
   tomaElMando,
   type Partida,
   type Premio,
@@ -277,8 +279,16 @@ export function MusicaPartida({
     comoEstaba.current = cuantosApuntados
   }, [cuantosApuntados])
 
+  // El remate se celebra con la fanfarria, la misma del trivial, y una
+  // sola vez: la mesa compartida reenvía el estado y con `acierto` se
+  // oía el pitido tres veces seguidas.
+  const yaSono = useRef(false)
   useEffect(() => {
-    if (partida.fase === 'fin') acierto(2)
+    if (partida.fase === 'fin' && !yaSono.current) {
+      yaSono.current = true
+      fanfarria()
+    }
+    if (partida.fase !== 'fin') yaSono.current = false
   }, [partida.fase])
 
   const enMarcha = partida.fase === 'sonando'
@@ -293,6 +303,7 @@ export function MusicaPartida({
         partida={partida}
         cosa={cosa}
         porPuntos={Boolean(premios)}
+        tope={premios?.[premios.length - 1]?.puntos ?? 1}
         onOtra={onOtra}
         onSalir={onSalir}
       />
@@ -682,10 +693,30 @@ function LoQueVaCayendo({ partida }: { partida: Partida }) {
 /** «canción» → «canciones», «película» → «películas». Nada más hace falta. */
 const cosas = (cosa: string) => (cosa.endsWith('n') ? cosa.replace(/ón$/, 'ones') : cosa + 's')
 
+/** Un número gordo con su etiqueta debajo. Tres de estos son el resumen. */
+function Dato({ cuantas, que }: { cuantas: number; que: string }) {
+  return (
+    <div className="rounded-2xl bg-beige px-2 py-3">
+      <p className="font-display text-2xl text-bosque-800 tabular-nums">{cuantas}</p>
+      <p className="text-xs leading-tight text-suave">{que}</p>
+    </div>
+  )
+}
+
+/**
+ * El remate de la partida: quién gana, cómo quedó cada uno y las cuentas
+ * de la mesa.
+ *
+ * Las que se escaparon se dicen por su nombre a propósito. Es lo primero
+ * que se pregunta cuando se acaba —«¿y cuál era la que no sacó nadie?»—
+ * y era lo único que no se podía contestar, porque la ronda se cerraba y
+ * el título se iba con ella.
+ */
 function Final({
   partida,
   cosa,
   porPuntos,
+  tope,
   onOtra,
   onSalir,
 }: {
@@ -696,45 +727,116 @@ function Final({
    * canciones» cuando tres te las llevaste a tres puntos es mentira.
    */
   porPuntos: boolean
+  /** Lo máximo que vale un acierto. Sirve para contar los plenos. */
+  tope: number
   onOtra: () => void
   onSalir: () => void
 }) {
-  const tabla = clasificacion(partida)
-  const mejor = tabla[0]?.puntos ?? 0
+  const cuentas = resumen(partida, tope)
+  const { gente, ganadores, escapadas } = cuentas
+  const campeones = comoSeDicen(ganadores)
+  const suyos = gente.find((g) => g.nombre === ganadores[0])
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <Tarjeta className="space-y-4 p-6 text-center">
-        <Trophy size={40} className="mx-auto text-tierra-500" />
-        <h2 className="font-display text-xl text-bosque-800">
-          {tabla.filter((j) => j.puntos === mejor && mejor > 0).map((j) => j.nombre).join(' y ') || 'Nadie'}
-          {mejor > 0 ? ', que se las sabe todas' : ' acertó ninguna'}
-        </h2>
+        <Trophy size={44} className="mx-auto text-tierra-500" />
+        <div className="space-y-1">
+          <h2 className="font-display text-2xl text-bosque-800">
+            {ganadores.length === 0
+              ? `Esta vez no la sacó nadie`
+              : ganadores.length === 1
+                ? `¡Gana ${campeones}!`
+                : `¡Empatan ${campeones}!`}
+          </h2>
+          {suyos && cuentas.jugadas > 0 && (
+            <p className="text-sm text-tenue">
+              {/* Sin escala los puntos SON las sacadas, y decir las dos cosas
+                  salía «12 películas, y 12 de 8 películas». */}
+              {porPuntos && `${suyos.puntos} ${suyos.puntos === 1 ? 'punto' : 'puntos'}, y `}
+              {suyos.sacadas} de {cuentas.jugadas} {cosas(cosa)}
+            </p>
+          )}
+        </div>
         <ol className="space-y-1.5 text-left">
-          {tabla.map((j, i) => (
-            <li
-              key={j.nombre}
-              className="flex items-center justify-between rounded-2xl bg-beige px-3.5 py-2 text-sm font-semibold text-tenue"
-            >
-              <span>
-                <span className="mr-2 text-suave">{i + 1}.</span>
-                {j.nombre}
+          {gente.map((g, i) => (
+            <li key={g.nombre} className="flex items-center gap-3 rounded-xl bg-beige px-3.5 py-2.5">
+              <span className="w-6 shrink-0 text-center text-lg">
+                {i === 0 && g.puntos > 0 ? '🏆' : `${i + 1}.`}
               </span>
-              <span className="tabular-nums">
-                {j.puntos}{' '}
-                {porPuntos ? (j.puntos === 1 ? 'punto' : 'puntos') : j.puntos === 1 ? cosa : cosas(cosa)}
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold text-carbon">{g.nombre}</span>
+                {porPuntos && (
+                  <span className="block text-xs text-suave">
+                    {g.sacadas === 0 ? 'no sacó ninguna' : `sacó ${g.sacadas} de ${cuentas.jugadas}`}
+                    {/* «Redondas» son las del máximo: título, grupo y además
+                        la canta o la baila. Lo de «4 a 3 puntos» se leía
+                        como una cuenta, y al lado del «4 de 8» confundía. */}
+                    {g.plenos > 0 && ` · ${g.plenos} ${g.plenos === 1 ? 'redonda' : 'redondas'}`}
+                  </span>
+                )}
+              </span>
+              <span className="shrink-0 text-sm font-semibold text-tenue tabular-nums">
+                {porPuntos ? (
+                  <>
+                    {g.puntos}
+                    <span className="ml-1 text-xs font-normal text-suave">pts</span>
+                  </>
+                ) : (
+                  `${g.sacadas} de ${cuentas.jugadas}`
+                )}
               </span>
             </li>
           ))}
         </ol>
       </Tarjeta>
-      <div className="grid grid-cols-2 gap-2">
-        <Boton variante="secundario" ancho onClick={onOtra}>
-          <RefreshCw size={17} /> Otra partida
+
+      <Tarjeta className="space-y-3 p-4">
+        <h3 className="flex items-center gap-2 text-base text-bosque-800">
+          <Flag size={17} className="text-bosque-500" /> Cómo fue
+        </h3>
+        <div className="grid grid-cols-3 gap-2 text-center">
+          <Dato cuantas={cuentas.jugadas} que={`${cosas(cosa)} que sonaron`} />
+          <Dato cuantas={cuentas.sacadas} que="las sacó la mesa" />
+          <Dato cuantas={escapadas.length} que="se escaparon" />
+        </div>
+        {escapadas.length > 0 && (
+          <div className="space-y-1.5">
+            <p className="text-sm text-suave">
+              {escapadas.length === 1 ? 'La que se escapó' : 'Las que se escaparon'}, que es lo primero
+              que pregunta la mesa:
+            </p>
+            <ul className="space-y-1">
+              {escapadas.map((h, i) => (
+                <li key={`${h.titulo}-${i}`} className="rounded-xl bg-beige px-3.5 py-2">
+                  <span className="block truncate text-sm font-semibold text-carbon">{h.titulo}</span>
+                  <span className="block truncate text-xs text-suave">
+                    {h.anyo} · {h.pie}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {escapadas.length === 0 && cuentas.jugadas > 0 && (
+          <p className="text-sm text-suave">No se escapó ninguna. Toda la lista, cantada.</p>
+        )}
+      </Tarjeta>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Boton tamanyo="lg" ancho onClick={onOtra}>
+          <RefreshCw size={18} /> Otra partida
         </Boton>
-        <Boton variante="suave" ancho onClick={onSalir}>
-          Terminar
+        <Boton variante="secundario" tamanyo="lg" ancho onClick={onSalir}>
+          <Users size={18} /> Cambiar jugadores
         </Boton>
       </div>
     </div>
   )
 }
+
+/** «Vero», «Vero y Leo», «Vero, Leo y Javi». */
+const comoSeDicen = (nombres: string[]) =>
+  nombres.length <= 1
+    ? (nombres[0] ?? '')
+    : `${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]}`
