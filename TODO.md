@@ -435,7 +435,7 @@ rodado, saldrá solo durante la escapada, igual que el panel.
       cero para la música y la ronda sigue abierta, que la gente no deja de decir
       títulos porque pite un teléfono.
       (`src/lib/juegos/musica.ts`, `bandas.ts`, `bandas.json`)
-- [x] **¿Qué canción suena?** El mismo juego con otro repertorio: 651 canciones de
+- [x] **¿Qué canción suena?** El mismo juego con otro repertorio: 655 canciones de
       pop y rock, del rock and roll a hoy, un tercio en español y un tercio de rock
       duro, heavy y grunge, por `scripts/canciones.mjs`. Se puede acotar lo que suena,
       en tres grupos: por estilo —rock, heavy, pop, rap y reguetón—, por época —seis
@@ -492,7 +492,16 @@ rodado, saldrá solo durante la escapada, igual que el panel.
       dejó esa tanda: hay **dos «Bandido»** y son canciones distintas —el de Azúcar
       Moreno del 90 y el de Ana Bárbara—, y a Kiss y a Joan Osborne hay que ponerlos en
       su lista de estilo a mano, porque sus copias empatan a puntos y traen géneros
-      distintos según el disco: el estilo saldría a cara o cruz. El script vuelve a leer de la ficha lo que se
+      distintos según el disco: el estilo saldría a cara o cruz.
+      En la sexta, de siete pedidas ya estaban tres y entraron cuatro. Y ahí la mentira
+      del buscador pasó de curiosidad a problema: el «You're the First, the Last, My
+      Everything» venía sin previsualización en sus SIETE copias, así que el puntuador
+      las descartaba todas y la canción se caía con un «sin candidato bueno» que era
+      falso. Va fijada, y encima importa cuál, que hay cortes de 276, 274, 213 y 205
+      segundos. **Pendiente si molesta:** cuando al mejor candidato le falte
+      `previewUrl`, confirmarlo con `/lookup` antes de descartarlo, en vez de fijar a
+      mano. Y queda por mirar si algún descarte viejo —el «Creep», el «The Gambler»—
+      era en realidad esto. El script vuelve a leer de la ficha lo que se
       escribe a mano —los alias y el idioma— al reutilizar lo ya resuelto; antes
       cambiar un alias no servía de nada sin rehacer las seiscientas contra la
       tienda. El remate del reloj —parar la música y

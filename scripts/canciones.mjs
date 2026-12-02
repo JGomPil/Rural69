@@ -807,6 +807,22 @@ const CANCIONES = [
   // en un «Cumbias Para Bailar», que puede ser otra versión. Este es el
   // número del disco suyo. El año es el que da la tienda para todas.
   { id: 1443532510, titulo: 'Bandido', artista: 'Ana Bárbara', anyo: 2003, esp: true },
+  // --- Sexta tanda de la casa ----------------------------------------
+  // De siete pedidas ya estaban tres. Entran cuatro, y dos a pelo.
+  { titulo: 'Beautiful Things', artista: 'Benson Boone', anyo: 2024 },
+  { titulo: 'Ho Hey', artista: 'The Lumineers', anyo: 2012 },
+  // El «Daddy Cool» por identificador porque la tienda tiene una «Remix
+  // 2001» y un disco de «The Best 12inch Versions», y la buena empataba
+  // a puntos con copias de las que no sé si son el mismo corte. Esta es
+  // la del disco suyo del 76.
+  { id: 220385921, titulo: 'Daddy Cool', artista: 'Boney M.', anyo: 1976 },
+  // Y esta OBLIGATORIAMENTE por identificador. El buscador la devuelve
+  // sin previsualización en sus SIETE copias, así que el puntuador las
+  // descartaba todas y la canción no entraba: «sin candidato bueno», y
+  // mintiendo. De frente con /lookup las siete la tienen. Y aquí no da
+  // igual cuál, que hay cortes distintos: 276 s en su disco, 205 s en un
+  // recopilatorio y una «Single Version» de 213 s. Esta es la del disco.
+  { id: 1431053623, titulo: "You're the First, the Last, My Everything", artista: 'Barry White', anyo: 1974 },
 ]
 
 /** Quita acentos, signos y mayúsculas: se compara lo que suena. */
