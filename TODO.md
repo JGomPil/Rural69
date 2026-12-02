@@ -550,22 +550,24 @@ rodado, saldrá solo durante la escapada, igual que el panel.
 - [x] Pasar `supabase/22_juegos.sql` en el SQL Editor (21/11/2026). Comprobado con dos
       pantallas: la segunda ve la palabra, el marcador y la cuenta atrás del moderador.
 - [x] Pasar `supabase/23_juegos_de_todos.sql` en el SQL Editor (21/11/2026).
-- [ ] Pasar `supabase/24_terminar_entre_todos.sql` en el SQL Editor. Sin él, en el
-      «¿Quién soy?» solo el que empezó puede terminar la partida, y a los demás el botón
-      les miente: se les vacía la pantalla y la partida sigue viva para el resto.
-      Este no se puede comprobar desde fuera como los otros dos: no crea tabla ni
-      columna, cambia la política de BORRADO de `game_sessions`, y la única forma de
-      verla es entrar con una cuenta del grupo e intentar borrar una partida de verdad.
+- [x] Pasar `supabase/24_terminar_entre_todos.sql` en el SQL Editor (02/12/2026). Sin él,
+      en el «¿Quién soy?» solo el que empezó podía terminar la partida y a los demás el
+      botón les mentía. **Sin comprobar desde fuera**: no crea tabla ni columna, cambia
+      la política de BORRADO de `game_sessions`, y la única forma de verla es entrar con
+      una cuenta del grupo e intentar borrar una partida de verdad. Queda probado la
+      próxima vez que se juegue.
 - [x] Pasar `supabase/26_contacto_casa.sql` en el SQL Editor. Comprobado contra la base
       de datos el 02/12/2026: las tres columnas (`url2`, `contact_phone`,
       `contact_email`) están en `houses`.
 - [x] Pasar `supabase/25_preguntas_trivial.sql` en el SQL Editor. Comprobado contra la
       base de datos el 02/12/2026: la tabla `trivia_questions` existe con sus columnas.
-- [ ] Volver a desplegar la *Edge Function* `avisar` (panel → Edge Functions →
-      avisar → Code → pegar `supabase/functions/avisar/index.ts` → Deploy). Sin
-      esto, ni el silencio de noche ni el número del icono con la app cerrada.
-      Tampoco se comprueba desde fuera: llamarla para ver si está al día mandaría
-      avisos de verdad a los móviles del grupo.
+- [x] Volver a desplegar la *Edge Function* `avisar` (02/12/2026, «Successfully updated
+      edge function»). Llevaba sin desplegarse desde antes de los dos commits del
+      21/11/2026, así que el servidor no tenía ni el silencio de noche ni el número del
+      icono. **Pendiente de verse funcionando**: no hay prueba silenciosa, porque
+      `notificar()` escribe una fila **para todo el mundo menos para quien lo provoca**,
+      o sea que cualquier prueba suena en los móviles del grupo. Se mira en el próximo
+      aviso que salga solo (Edge Functions → avisar → Logs).
 
 ## Fase 23 · La portada se elige, y las de antes se pueden apuntar ✅
 
