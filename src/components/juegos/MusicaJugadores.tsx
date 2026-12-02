@@ -213,8 +213,9 @@ export function MusicaJugadores({
               ))}
             </ul>
             <p className="text-xs text-suave">
-              Al tocar el nombre del que la sacó se eligen. Y antes de apuntar nada se puede ver la
-              solución, para saber quién de los que gritaron dio en el clavo.
+              Al tocar el nombre del que la sacó se eligen, y se puede apuntar a varios en la misma
+              ronda con distinta nota. Antes de apuntar nada se puede ver la solución, para saber
+              quién de los que gritaron dio en el clavo.
             </p>
           </div>
         )}

@@ -68,14 +68,15 @@ export const CATEGORIAS: Categoria[] = [
 /**
  * Lo que vale un acierto. En el salón esto ya se discutía a voces —«yo
  * he dicho el grupo», «sí, pero no sabías cuál era»— y lo único que
- * hace falta es que cuente para el marcador: el que solo pilla el
- * título no se lleva lo mismo que el que suelta título, grupo y se
- * levanta a bailarla. Lo elige el que apunta, al tocar el nombre.
+ * hace falta es que cuente para el marcador: el que solo pilla una de
+ * las dos cosas no se lleva lo mismo que el que suelta título, grupo y
+ * se levanta a bailarla. Lo elige el que apunta, al tocar el nombre, y
+ * puede apuntar a varios en la misma ronda con distinta nota.
  */
 export const PREMIOS: Premio[] = [
-  { puntos: 1, nombre: 'Solo el título' },
-  { puntos: 2, nombre: 'Título y grupo' },
-  { puntos: 3, nombre: 'Y la canta o la baila' },
+  { puntos: 1, nombre: 'El título o el grupo' },
+  { puntos: 2, nombre: 'El título y el grupo' },
+  { puntos: 3, nombre: 'Y además la canta o la baila' },
 ]
 
 let pistas: Pista[] | null = null

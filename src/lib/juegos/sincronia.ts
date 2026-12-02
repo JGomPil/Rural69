@@ -86,7 +86,7 @@ export interface Trastos<T> {
 const RECUERDO = 10
 
 /** Apunta la hora de un envío propio y olvida las más viejas. */
-export function apunta(mios: number[], emitido: number): number[] {
+export function apuntaEnvio(mios: number[], emitido: number): number[] {
   return [...mios, emitido].slice(-RECUERDO)
 }
 
@@ -253,7 +253,7 @@ export function useMesa<T extends Estado>(
     async (p: T, nuevoDuenyo = false) => {
       if (!miPerfil) return
       const sellada = { ...p, emitido: Date.now() }
-      misEnvios.current = apunta(misEnvios.current, sellada.emitido)
+      misEnvios.current = apuntaEnvio(misEnvios.current, sellada.emitido)
       miHora.current = sellada.emitido
       // Lo que escribo yo va con mi reloj: contra mí mismo no hay desfase.
       setDesfase(0)

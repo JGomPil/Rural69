@@ -11,16 +11,19 @@ import {
   SkipForward,
   Trophy,
   Volume2,
+  X,
 } from 'lucide-react'
 import { Boton } from '../ui/Boton'
 import { Tarjeta } from '../ui/Varios'
 import { acierto, despiertaElSonido, mantenLaPantalla, quesito, tic, timbre } from '../../lib/juegos/sonido'
 import {
-  acierta,
+  apunta,
   arrancaElReloj,
+  cierra,
   clasificacion,
+  comoSeLeen,
+  desapunta,
   destapa,
-  nadieLaSaco,
   refrescaElSonido,
   restanteDe,
   tomaElMando,
@@ -86,7 +89,8 @@ export function MusicaPartida({
   /** El temporizador que corta una escucha de las de «otra vez». */
   const corte = useRef<number | null>(null)
   const ultimoTic = useRef(0)
-  const comoEstaba = useRef<string | null>(null)
+  /** Cuántos había apuntados, para que el ¡tolón! suene con cada uno. */
+  const comoEstaba = useRef(0)
   /**
    * El `fin` de la cuenta atrás que ya se ha rematado. El remate —parar
    * la música y tocar el timbre— no puede depender de que haya un
@@ -120,6 +124,9 @@ export function MusicaPartida({
   const agotado = partida.fase === 'sonando' && partida.fin !== null && restante === 0
   /** La solución está en pantalla y la ronda todavía sin cerrar. */
   const destapada = partida.ronda.destapada
+  const aciertos = partida.ronda.aciertos
+  /** Los que todavía no se han llevado nada en esta ronda. */
+  const sinApuntar = partida.jugadores.filter((j) => !aciertos.some((a) => a.nombre === j.nombre))
   const pista = partida.ronda.pista
   const Cosa = cosa.charAt(0).toUpperCase() + cosa.slice(1)
 
@@ -262,13 +269,13 @@ export function MusicaPartida({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [partida, desfase, soyModerador])
 
-  // El veredicto suena en todos los móviles.
+  // El veredicto suena en todos los móviles, y otra vez con cada uno que
+  // se apunta detrás: en el salón eso es media gracia de la ronda.
+  const cuantosApuntados = aciertos.length
   useEffect(() => {
-    const ahora = partida.ronda.acertante
-    const antes = comoEstaba.current
-    comoEstaba.current = ahora
-    if (antes === null && ahora) quesito()
-  }, [partida])
+    if (cuantosApuntados > comoEstaba.current) quesito()
+    comoEstaba.current = cuantosApuntados
+  }, [cuantosApuntados])
 
   useEffect(() => {
     if (partida.fase === 'fin') acierto(2)
@@ -367,6 +374,49 @@ export function MusicaPartida({
               </p>
               {pista.alias.length > 0 && (
                 <p className="text-xs text-suave">O, como la llama media España, «{pista.alias[0]}».</p>
+              )}
+              {aciertos.length > 0 && (
+                <div className="space-y-1.5 pt-1">
+                  <p className="text-xs font-semibold tracking-wide text-suave uppercase">
+                    {aciertos.length > 1 ? 'Se la llevan' : 'Se la lleva'}
+                  </p>
+                  <ul className="flex flex-wrap justify-center gap-1.5">
+                    {aciertos.map((a) => (
+                      <li
+                        key={a.nombre}
+                        className="flex items-center gap-1 rounded-full bg-bosque-100 py-1 pr-1 pl-1.5 text-sm font-semibold text-bosque-700"
+                      >
+                        <span className="flex size-5 items-center justify-center rounded-full bg-bosque-200 text-xs tabular-nums">
+                          {a.puntos}
+                        </span>
+                        {/* Tocar el nombre le cambia la nota; la cruz lo
+                            quita. Las dos cosas pasan en el salón: «que yo
+                            también la bailé» y «no, ese no era». */}
+                        {puedoMandar && premios ? (
+                          <button
+                            type="button"
+                            onClick={() => setAQuien(partida.jugadores.findIndex((j) => j.nombre === a.nombre))}
+                            className="underline-offset-2 hover:underline"
+                          >
+                            {a.nombre}
+                          </button>
+                        ) : (
+                          <span className="pr-1">{a.nombre}</span>
+                        )}
+                        {puedoMandar && (
+                          <button
+                            type="button"
+                            aria-label={`Quitarle el acierto a ${a.nombre}`}
+                            onClick={() => onCambia(desapunta(partida, a.nombre))}
+                            className="flex size-5 items-center justify-center rounded-full text-bosque-600 transition hover:bg-bosque-200"
+                          >
+                            <X size={12} />
+                          </button>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
               {soyModerador && (
                 <div className="pt-2">
@@ -468,28 +518,44 @@ export function MusicaPartida({
               )}
               {aQuien === null ? (
                 <>
-                  <p className="text-sm font-semibold text-bosque-800">¿Quién la ha sacado?</p>
-                  <div className="grid grid-cols-2 gap-2">
-                    {partida.jugadores.map((j, i) => (
-                      <Boton
-                        key={j.nombre}
-                        variante="secundario"
-                        ancho
-                        onClick={() => (premios ? setAQuien(i) : onCambia(acierta(partida, i)))}
-                      >
-                        {j.nombre}
-                      </Boton>
-                    ))}
-                  </div>
-                  <Boton variante="suave" ancho onClick={() => onCambia(nadieLaSaco(partida))}>
-                    <Flag size={16} /> No la sacó nadie
-                  </Boton>
+                  <p className="text-sm font-semibold text-bosque-800">
+                    {aciertos.length > 0 ? '¿Alguien más?' : '¿Quién la ha sacado?'}
+                  </p>
+                  {sinApuntar.length > 0 && (
+                    <div className="grid grid-cols-2 gap-2">
+                      {sinApuntar.map((j) => {
+                        const i = partida.jugadores.indexOf(j)
+                        return (
+                          <Boton
+                            key={j.nombre}
+                            variante="secundario"
+                            ancho
+                            onClick={() => (premios ? setAQuien(i) : onCambia(apunta(partida, i)))}
+                          >
+                            {j.nombre}
+                          </Boton>
+                        )
+                      })}
+                    </div>
+                  )}
+                  {aciertos.length > 0 ? (
+                    <Boton tamanyo="lg" ancho onClick={onSiguiente}>
+                      <SkipForward size={18} />{' '}
+                      {partida.numero >= partida.rondas ? 'Ver el marcador' : `Siguiente ${cosa}`}
+                    </Boton>
+                  ) : (
+                    <Boton variante="suave" ancho onClick={() => onCambia(cierra(partida))}>
+                      <Flag size={16} /> No la sacó nadie
+                    </Boton>
+                  )}
                   <p className="text-xs text-suave">
-                    {destapada
-                      ? 'Ya está ahí la solución: mirad quién la había dicho y apúntalo.'
-                      : agotado
-                        ? 'Se acabó el tiempo y la música, pero la ronda sigue: si alguien la dice ahora, se le apunta igual. Y si no hay acuerdo, destápala.'
-                        : 'Se dice a voces y tú apuntas. La ronda no se cierra hasta que toques algo de aquí.'}
+                    {aciertos.length > 0
+                      ? 'Si la sacaron varios, apúntalos uno a uno: cada uno se lleva lo suyo. Toca su nombre de arriba para cambiarle la nota.'
+                      : destapada
+                        ? 'Ya está ahí la solución: mirad quién la había dicho y apúntalo.'
+                        : agotado
+                          ? 'Se acabó el tiempo y la música, pero la ronda sigue: si alguien la dice ahora, se le apunta igual. Y si no hay acuerdo, destápala.'
+                          : 'Se dice a voces y tú apuntas. La ronda no se cierra hasta que toques algo de aquí.'}
                   </p>
                 </>
               ) : (
@@ -504,7 +570,10 @@ export function MusicaPartida({
                         variante="secundario"
                         ancho
                         className="justify-start"
-                        onClick={() => onCambia(acierta(partida, aQuien, premio.puntos))}
+                        onClick={() => {
+                          onCambia(apunta(partida, aQuien, premio.puntos))
+                          setAQuien(null)
+                        }}
                       >
                         <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-bosque-100 text-sm font-bold text-bosque-700 tabular-nums">
                           {premio.puntos}
@@ -518,26 +587,29 @@ export function MusicaPartida({
                     onClick={() => setAQuien(null)}
                     className="w-full text-xs text-suave underline-offset-2 hover:underline"
                   >
-                    No, fue otro
+                    Déjalo, no era él
                   </button>
                 </>
               )}
             </Tarjeta>
           ) : (
             <p className="text-center text-sm text-suave">
-              {destapada
-                ? 'Ya está la solución en el móvil que lleva la música. Ahí se apunta.'
-                : agotado
-                  ? 'Se acabó el tiempo, pero sigue valiendo: grítalo y te lo apuntan.'
-                  : 'Grítalo: lo apunta quien lleva la música.'}
+              {aciertos.length > 0
+                ? 'Si tú también la tenías, dilo: se puede apuntar a varios.'
+                : destapada
+                  ? 'Ya está la solución en el móvil que lleva la música. Ahí se apunta.'
+                  : agotado
+                    ? 'Se acabó el tiempo, pero sigue valiendo: grítalo y te lo apuntan.'
+                    : 'Grítalo: lo apunta quien lleva la música.'}
             </p>
           )}
         </>
       ) : (
         <Tarjeta className="space-y-4 p-5 text-center">
           <p className="text-sm font-semibold text-suave">
-            {partida.ronda.acertante ? `¡${partida.ronda.acertante} la sacó!` : 'No la sacó nadie.'}
-            {partida.ronda.puntos > 1 && ` ${partida.ronda.puntos} puntos.`}
+            {aciertos.length === 0
+              ? 'No la sacó nadie.'
+              : `¡${comoSeLeen(aciertos)} la ${aciertos.length > 1 ? 'sacaron' : 'sacó'}!`}
           </p>
           <h2 className="font-display text-2xl text-bosque-800">{pista.titulo}</h2>
           <p className="text-sm text-tenue">

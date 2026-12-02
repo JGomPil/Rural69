@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
-  acierta,
+  apunta,
   arrancaElReloj,
+  cierra,
   clasificacion,
+  comoSeLeen,
+  desapunta,
   destapa,
-  nadieLaSaco,
   nuevaPartida,
   otraPartida,
   restanteDe,
@@ -38,6 +40,9 @@ const empieza = (extra: Partial<Parameters<typeof nuevaPartida>[0]> = {}) =>
     1_000_000,
   ) as Partida
 
+/** Lo que lleva uno en el marcador. */
+const marca = (p: Partida, nombre: string) => p.jugadores.find((j) => j.nombre === nombre)?.puntos
+
 describe('el repertorio', () => {
   it('no repite mientras queden sin usar', () => {
     expect(sacaPistaDe(PISTAS, [1, 2], () => 0)?.id).toBe(3)
@@ -63,7 +68,7 @@ describe('una partida', () => {
     expect(p.usadas).toEqual([p.ronda.pista.id])
     expect(p.fin).toBeNull()
     expect(p.ronda.destapada).toBe(false)
-    expect(p.ronda.puntos).toBe(0)
+    expect(p.ronda.aciertos).toEqual([])
     expect(p.moderador).toEqual(JAVI)
   })
 
@@ -102,8 +107,10 @@ describe('una partida', () => {
     expect(p.fin).toBeNull()
     expect(restanteDe(p, 0, 1_000_000)).toBe(0)
   })
+})
 
-  it('se puede ver la solución con la ronda todavía abierta', () => {
+describe('destapar la solución', () => {
+  it('se enseña con la ronda todavía abierta', () => {
     const p = arrancaElReloj(empieza(), 1_500_000)
     const d = destapa(p, 1_510_000)
     expect(d.ronda.destapada).toBe(true)
@@ -112,65 +119,82 @@ describe('una partida', () => {
     // Y el reloj se para y no vuelve, ni dándole otra vez al play.
     expect(d.fin).toBeNull()
     expect(arrancaElReloj(d, 1_520_000)).toBe(d)
-    expect(acierta(d, 0, 3, 1_530_000).jugadores[0].puntos).toBe(3)
+    expect(marca(apunta(d, 0, 3, 1_530_000), 'Javi')).toBe(3)
   })
 
   it('destapar dos veces, o una ronda ya cerrada, no hace nada', () => {
     const d = destapa(empieza(), 1_100_000)
     expect(destapa(d, 1_200_000)).toBe(d)
-    const cerrada = nadieLaSaco(empieza(), 1_100_000)
+    const cerrada = cierra(empieza(), 1_100_000)
     expect(destapa(cerrada, 1_200_000)).toBe(cerrada)
   })
 
-  it('la ronda siguiente vuelve a estar tapada', () => {
-    const d = acierta(destapa(empieza(), 1_100_000), 1, 2, 1_200_000)
-    expect(siguiente(d, saca, azarFijo([0.9]), 1_300_000).ronda.destapada).toBe(false)
+  it('apuntar a alguien destapa la solución, que ya no es secreto', () => {
+    const p = apunta(arrancaElReloj(empieza(), 1_500_000), 1, 2, 1_510_000)
+    expect(p.ronda.destapada).toBe(true)
+    expect(p.fin).toBeNull()
+  })
+})
+
+describe('apuntar quién la sacó', () => {
+  it('el acierto vale de uno a tres, y lo elige quien apunta', () => {
+    const p = apunta(empieza(), 1, 3, 2_000_000)
+    expect(p.ronda.aciertos).toEqual([{ nombre: 'Vero', puntos: 3 }])
+    expect(marca(p, 'Vero')).toBe(3)
+    expect(marca(p, 'Javi')).toBe(0)
   })
 
-  it('el acierto vale de uno a tres, y lo elige quien apunta', () => {
-    const tras = acierta(empieza(), 1, 3, 2_000_000)
-    expect(tras.jugadores.find((j) => j.nombre === 'Vero')?.puntos).toBe(3)
-    expect(tras.ronda.puntos).toBe(3)
-    expect(tras.historia[0]).toContain('3 puntos')
+  it('la ronda NO se cierra al apuntar al primero: detrás viene otro', () => {
+    const p = apunta(empieza(), 1, 2, 2_000_000)
+    expect(p.fase).toBe('sonando')
+  })
+
+  it('la sacan varios y cada uno se lleva lo suyo', () => {
+    let p = empieza()
+    p = apunta(p, 1, 3, 2_000_000) // Vero la cantó
+    p = apunta(p, 2, 1, 2_010_000) // Leo solo sacó el grupo
+    expect(p.ronda.aciertos).toEqual([
+      { nombre: 'Vero', puntos: 3 },
+      { nombre: 'Leo', puntos: 1 },
+    ])
+    expect(marca(p, 'Vero')).toBe(3)
+    expect(marca(p, 'Leo')).toBe(1)
+    expect(marca(p, 'Javi')).toBe(0)
+  })
+
+  it('volver a apuntar al mismo le cambia la nota, no se la suma otra vez', () => {
+    let p = apunta(empieza(), 1, 1, 2_000_000)
+    p = apunta(p, 1, 3, 2_010_000)
+    expect(p.ronda.aciertos).toEqual([{ nombre: 'Vero', puntos: 3 }])
+    expect(marca(p, 'Vero')).toBe(3)
+  })
+
+  it('y apuntarle lo mismo que ya tenía no mueve nada', () => {
+    const p = apunta(empieza(), 1, 2, 2_000_000)
+    expect(apunta(p, 1, 2, 2_010_000)).toBe(p)
+  })
+
+  it('me equivoqué de nombre: se le quita y se le descuentan los puntos', () => {
+    let p = apunta(empieza(), 1, 3, 2_000_000)
+    p = apunta(p, 2, 1, 2_010_000)
+    p = desapunta(p, 'Vero', 2_020_000)
+    expect(p.ronda.aciertos).toEqual([{ nombre: 'Leo', puntos: 1 }])
+    expect(marca(p, 'Vero')).toBe(0)
+    expect(marca(p, 'Leo')).toBe(1)
+  })
+
+  it('quitar a quien no estaba apuntado no hace nada', () => {
+    const p = apunta(empieza(), 1, 2, 2_000_000)
+    expect(desapunta(p, 'Leo', 2_010_000)).toBe(p)
   })
 
   it('un acierto nunca vale cero', () => {
-    expect(acierta(empieza(), 1, 0, 2_000_000).jugadores[1].puntos).toBe(1)
-  })
-
-  it('al que la saca se le apunta el punto y se destapa', () => {
-    const p = empieza()
-    const tras = acierta(p, 1, 1, 2_000_000)
-    expect(tras.fase).toBe('resuelta')
-    expect(tras.ronda.acertante).toBe('Vero')
-    expect(tras.jugadores.find((j) => j.nombre === 'Vero')?.puntos).toBe(1)
-    expect(tras.jugadores.find((j) => j.nombre === 'Javi')?.puntos).toBe(0)
-    expect(tras.fin).toBeNull()
-    expect(tras.historia[0]).toContain('Vero')
-  })
-
-  it('con la ronda destapada ya no se apunta nada más', () => {
-    const resuelta = acierta(empieza(), 1, 1, 2_000_000)
-    expect(acierta(resuelta, 0, 1, 2_100_000)).toBe(resuelta)
+    expect(marca(apunta(empieza(), 1, 0, 2_000_000), 'Vero')).toBe(1)
   })
 
   it('apuntar a alguien que no está en la lista no hace nada', () => {
     const p = empieza()
-    expect(acierta(p, 9, 1, 2_000_000)).toBe(p)
-  })
-
-  it('se acuerda del montón elegido, y la ronda siguiente tira del mismo', () => {
-    const p = empieza({ categoria: 'heavy' })
-    expect(p.categoria).toBe('heavy')
-    expect(siguiente(nadieLaSaco(p, 1_100_000), saca, azarFijo([0.5]), 1_200_000).categoria).toBe('heavy')
-  })
-
-  it('cuando el moderador dice que no la sacó nadie, se destapa sin puntos', () => {
-    const tras = nadieLaSaco(empieza(), 2_000_000)
-    expect(tras.fase).toBe('resuelta')
-    expect(tras.ronda.acertante).toBeNull()
-    expect(tras.jugadores.every((j) => j.puntos === 0)).toBe(true)
-    expect(tras.historia[0]).toContain('Nadie')
+    expect(apunta(p, 9, 1, 2_000_000)).toBe(p)
   })
 
   it('pasado el tiempo la ronda sigue abierta, y el punto se puede dar', () => {
@@ -178,54 +202,114 @@ describe('una partida', () => {
     const p = arrancaElReloj(empieza(), 1_500_000)
     expect(restanteDe(p, 0, 1_600_000)).toBe(0)
     expect(p.fase).toBe('sonando')
-    const tras = acierta(p, 2, 1, 1_600_000)
-    expect(tras.ronda.acertante).toBe('Leo')
-    expect(tras.jugadores.find((j) => j.nombre === 'Leo')?.puntos).toBe(1)
+    expect(marca(apunta(p, 2, 2, 1_600_000), 'Leo')).toBe(2)
   })
 
-  it('y una vez destapada, ya no se admite nada', () => {
-    const cerrada = nadieLaSaco(empieza(), 2_000_000)
-    expect(acierta(cerrada, 0, 1, 2_100_000)).toBe(cerrada)
-    expect(nadieLaSaco(cerrada, 2_200_000)).toBe(cerrada)
+  it('con la ronda cerrada ya no se apunta ni se desapunta nada más', () => {
+    const cerrada = cierra(apunta(empieza(), 1, 2, 2_000_000), 2_100_000)
+    expect(apunta(cerrada, 0, 1, 2_200_000)).toBe(cerrada)
+    expect(desapunta(cerrada, 'Vero', 2_200_000)).toBe(cerrada)
+    expect(cierra(cerrada, 2_300_000)).toBe(cerrada)
+  })
+})
+
+describe('cerrar la ronda', () => {
+  it('con uno, lo cuenta por su nombre', () => {
+    const p = cierra(apunta(empieza(), 1, 1, 2_000_000), 2_100_000)
+    expect(p.fase).toBe('resuelta')
+    expect(p.historia[0]).toBe(`Vero sacó «${p.ronda.pista.titulo}».`)
   })
 
-  it('la siguiente ronda trae otra y deja el reloj parado', () => {
+  it('con uno que se llevó más de un punto, lo dice', () => {
+    const p = cierra(apunta(empieza(), 1, 3, 2_000_000), 2_100_000)
+    expect(p.historia[0]).toContain('Vero (3) sacó')
+  })
+
+  it('con varios, los cuenta a todos', () => {
+    let p = apunta(empieza(), 1, 3, 2_000_000)
+    p = apunta(p, 2, 1, 2_010_000)
+    p = cierra(p, 2_020_000)
+    expect(p.historia[0]).toContain('Vero (3) y Leo (1) sacaron')
+  })
+
+  it('y sin nadie apuntado, que no la sacó nadie', () => {
+    const p = cierra(empieza(), 2_000_000)
+    expect(p.fase).toBe('resuelta')
+    expect(p.ronda.aciertos).toEqual([])
+    expect(p.jugadores.every((j) => j.puntos === 0)).toBe(true)
+    expect(p.historia[0]).toContain('Nadie')
+  })
+
+  it('la lista se lee como se dice en voz alta', () => {
+    expect(comoSeLeen([])).toBe('')
+    expect(comoSeLeen([{ nombre: 'Vero', puntos: 1 }])).toBe('Vero')
+    expect(comoSeLeen([{ nombre: 'Vero', puntos: 3 }])).toBe('Vero (3)')
+    expect(
+      comoSeLeen([
+        { nombre: 'Vero', puntos: 3 },
+        { nombre: 'Leo', puntos: 1 },
+      ]),
+    ).toBe('Vero (3) y Leo (1)')
+    expect(
+      comoSeLeen([
+        { nombre: 'Vero', puntos: 3 },
+        { nombre: 'Leo', puntos: 1 },
+        { nombre: 'Javi', puntos: 2 },
+      ]),
+    ).toBe('Vero (3), Leo (1) y Javi (2)')
+  })
+})
+
+describe('pasar de ronda', () => {
+  it('se acuerda del montón elegido, y la ronda siguiente tira del mismo', () => {
+    const p = empieza({ categoria: 'heavy' })
+    expect(p.categoria).toBe('heavy')
+    expect(siguiente(cierra(p, 1_100_000), saca, azarFijo([0.5]), 1_200_000).categoria).toBe('heavy')
+  })
+
+  it('la siguiente trae otra, tapada, sin apuntados y con el reloj parado', () => {
     const p = empieza()
-    const dos = siguiente(acierta(p, 1, 1, 2_000_000), saca, azarFijo([0.9, 0.1]), 3_000_000)
+    const dos = siguiente(cierra(apunta(p, 1, 2, 2_000_000), 2_050_000), saca, azarFijo([0.9, 0.1]), 3_000_000)
     expect(dos.numero).toBe(2)
     expect(dos.fase).toBe('sonando')
     expect(dos.ronda.pista.id).not.toBe(p.ronda.pista.id)
     expect(dos.usadas).toHaveLength(2)
     expect(dos.fin).toBeNull()
-    expect(dos.ronda.acertante).toBeNull()
+    expect(dos.ronda.aciertos).toEqual([])
+    expect(dos.ronda.destapada).toBe(false)
+    // Y lo que se llevó Vero sigue en el marcador.
+    expect(marca(dos, 'Vero')).toBe(2)
   })
 
   it('después de la última ronda se acaba', () => {
     let p = empieza({ rondas: 2 })
-    p = siguiente(acierta(p, 1, 1, 2_000_000), saca, azarFijo([0.5]), 2_100_000)
-    p = acierta(p, 0, 1, 2_200_000)
+    p = siguiente(cierra(apunta(p, 1, 1, 2_000_000), 2_050_000), saca, azarFijo([0.5]), 2_100_000)
+    p = cierra(apunta(p, 0, 1, 2_200_000), 2_250_000)
     expect(p.numero).toBe(2)
     expect(siguiente(p, saca, azarFijo([0.5]), 2_300_000).fase).toBe('fin')
   })
 
-  it('solo se pasa de ronda desde una ronda resuelta', () => {
-    const p = empieza()
-    expect(siguiente(p, saca, azarFijo([0.5]), 2_000_000)).toBe(p)
+  it('solo se pasa de ronda desde una ronda cerrada', () => {
+    const p = apunta(empieza(), 1, 2, 2_000_000)
+    expect(siguiente(p, saca, azarFijo([0.5]), 2_100_000)).toBe(p)
   })
 
   it('otra partida mantiene la gente y el mando, y pone el marcador a cero', () => {
-    const conPunto = acierta(empieza(), 1, 1, 2_000_000)
+    const conPunto = cierra(apunta(empieza(), 1, 3, 2_000_000), 2_050_000)
     const otra = otraPartida(conPunto, saca, azarFijo([0.5]), 3_000_000) as Partida
     expect(otra.numero).toBe(1)
     expect(otra.fase).toBe('sonando')
     expect(otra.jugadores.map((j) => j.nombre)).toEqual(['Javi', 'Vero', 'Leo'])
     expect(otra.jugadores.every((j) => j.puntos === 0)).toBe(true)
+    expect(otra.ronda.aciertos).toEqual([])
     expect(otra.moderador).toEqual(JAVI)
     expect(otra.historia).toEqual([])
   })
 
   it('la clasificación va de más a menos', () => {
-    expect(clasificacion(acierta(empieza(), 1, 1, 2_000_000))[0].nombre).toBe('Vero')
+    let p = apunta(empieza(), 2, 1, 2_000_000)
+    p = apunta(p, 1, 3, 2_010_000)
+    expect(clasificacion(p).map((j) => j.nombre)).toEqual(['Vero', 'Leo', 'Javi'])
   })
 })
 

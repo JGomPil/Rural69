@@ -444,9 +444,13 @@ rodado, saldrá solo durante la escapada, igual que el panel.
       lo manda el grupo y las rondas se recortan a lo que tenga el montón. Primero
       se destapa y luego se apunta: cuando la canción ya ha sonado sale «ver la
       solución», que la enseña con la ronda todavía abierta, porque gritando cinco
-      títulos a la vez ni el que lleva el mando sabe quién dio en el clavo. Y el
-      acierto vale de uno a tres, lo elige el que apunta: solo el título, título y
-      grupo, o además cantarla o bailarla. Reloj de 45, 30, 15, 10 o 5 segundos —o
+      títulos a la vez ni el que lleva el mando sabe quién dio en el clavo. El
+      acierto vale de uno a tres, lo elige el que apunta: el título o el grupo, el
+      título y el grupo, o además cantarla o bailarla. Y la pueden sacar VARIOS,
+      cada uno con su nota, que en el salón la gritan tres a la vez y no todos la
+      gritan igual: se van apuntando uno a uno a la vista de todos, se le puede
+      cambiar la nota a uno tocando su nombre o quitárselo con la cruz, y la ronda
+      se cierra al pasar a la siguiente. Reloj de 45, 30, 15, 10 o 5 segundos —o
       sin reloj— y de 5 a 50 rondas; por defecto 30 segundos y 15 canciones, que una
       conocida se saca en cuatro segundos. El reloj que no paraba la música era
       el eco de la mesa compartida: se reconocía por la hora del ÚLTIMO envío y

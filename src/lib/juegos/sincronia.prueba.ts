@@ -5,7 +5,7 @@
 // canción suena?» eso borraba la cuenta atrás y dejaba la canción
 // sonando sin que nada la parase.
 import { describe, expect, it } from 'vitest'
-import { apunta, esMio } from './sincronia'
+import { apuntaEnvio as apunta, esMio } from './sincronia'
 
 describe('reconocer el propio eco', () => {
   it('el eco de lo último que escribí es mío', () => {

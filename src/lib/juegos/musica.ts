@@ -30,6 +30,12 @@
 //     título, grupo y se levanta a bailarla. Bonus por rapidez no, que
 //     eso sí lo probé y hubo que explicarlo; esto no se explica,
 //     porque es la discusión que la mesa ya tenía a voces.
+//   · Y la sacan VARIOS, cada uno con lo suyo. Era un nombre y un
+//     número por ronda, y en el salón no pasa así: la gritan tres a la
+//     vez, uno suelta el título, otro el título y el grupo, y otro se
+//     levanta a bailarla. Así que la ronda lleva una lista de
+//     apuntados, se les va sumando a la vista de todos, y la cierra el
+//     que lleva el mando cuando ya no queda nadie que reclame.
 //
 // Los jugadores son nombres, no cuentas: aquí no juega el móvil de
 // nadie, juega la gente que está en el sofá. Por eso no hay sillas que
@@ -82,8 +88,14 @@ export interface Jugador {
  */
 export interface Premio {
   puntos: number
-  /** Lo que dice el botón: «Título y grupo». */
+  /** Lo que dice el botón: «El título y el grupo». */
   nombre: string
+}
+
+/** Lo que se lleva uno en una ronda: su nombre y sus puntos. */
+export interface Apunte {
+  nombre: string
+  puntos: number
 }
 
 export type Fase = 'sonando' | 'resuelta' | 'fin'
@@ -100,10 +112,11 @@ export interface Mando {
 
 export interface Ronda {
   pista: Pista
-  /** Quién la sacó, por nombre. `null` si se acabó el tiempo. */
-  acertante: string | null
-  /** Lo que se llevó: de uno a tres, o cero si no la sacó nadie. */
-  puntos: number
+  /**
+   * Los que la sacaron, cada uno con lo suyo, en el orden en que se les
+   * fue apuntando. Vacía quiere decir que no la sacó nadie.
+   */
+  aciertos: Apunte[]
   /**
    * La solución ya está en pantalla con la ronda todavía abierta. Es el
    * paso de en medio: se destapa, se ve quién de los que gritaron había
@@ -119,9 +132,10 @@ export interface Partida {
    * mal. La 2 era la del «¿Qué peli suena?» con la ficha dentro de
    * `ronda.banda`; la 3, la ficha convertida en `Pista` para los dos
    * juegos; la 4 añade el montón elegido; la 5, el paso de destapar y
-   * los puntos de uno a tres.
+   * los puntos de uno a tres; la 6, la lista de apuntados, que antes
+   * era un nombre y un número sueltos.
    */
-  version: 5
+  version: 6
   /** Hora del envío. La mesa compartida la necesita para el desfase. */
   emitido: number
   jugadores: Jugador[]
@@ -168,11 +182,11 @@ export function nuevaPartida(
   const pista = saca([], azar)
   if (!pista) return null
   return {
-    version: 5,
+    version: 6,
     emitido: ahora,
     jugadores: o.nombres.map((nombre) => ({ nombre, puntos: 0 })),
     usadas: [pista.id],
-    ronda: { pista, acertante: null, puntos: 0, destapada: false },
+    ronda: { pista, aciertos: [], destapada: false },
     numero: 1,
     rondas: o.rondas,
     segundos: o.segundos,
@@ -187,32 +201,84 @@ export function nuevaPartida(
 }
 
 /**
- * La ha sacado alguien: puntos y a cerrar. Quien lo dice es el móvil que
- * lleva el mando, tocando el nombre del que ha gritado y eligiendo lo
- * que se lleva —uno si solo sacó el título, tres si además la canta—.
+ * Uno de los que la sacaron, con lo que se lleva. La ronda NO se cierra
+ * aquí: detrás de él viene otro diciendo que él también la tenía, y otro
+ * que además se la ha bailado. Quien apunta va tocando nombres y
+ * eligiendo, y cierra cuando ya no queda nadie.
+ *
+ * Volver a apuntar al mismo no suma dos veces: le cambia los puntos, que
+ * es lo que se quiere cuando la mesa reclama que ese también cantaba.
  *
  * Va por sitio en la lista y no por cuenta a propósito: el que grita
  * puede no tener móvil en la mano, o puede no tener cuenta siquiera.
  */
-export function acierta(p: Partida, indice: number, puntos = 1, ahora = Date.now()): Partida {
+export function apunta(p: Partida, indice: number, puntos = 1, ahora = Date.now()): Partida {
   if (p.fase !== 'sonando') return p
   const quien = p.jugadores[indice]
   if (!quien) return p
   // Un acierto nunca vale cero: si la pantalla manda una burrada, un punto.
   const suma = Math.max(1, Math.round(puntos))
-  const remate =
-    suma === 1
-      ? `${quien.nombre} sacó «${p.ronda.pista.titulo}».`
-      : `${quien.nombre} sacó «${p.ronda.pista.titulo}», ${suma} puntos.`
+  const antes = p.ronda.aciertos.find((a) => a.nombre === quien.nombre)?.puntos ?? 0
+  if (antes === suma) return p
+  const aciertos = antes
+    ? p.ronda.aciertos.map((a) => (a.nombre === quien.nombre ? { nombre: a.nombre, puntos: suma } : a))
+    : [...p.ronda.aciertos, { nombre: quien.nombre, puntos: suma }]
   return {
     ...p,
     emitido: ahora,
-    jugadores: p.jugadores.map((j, i) => (i === indice ? { ...j, puntos: j.puntos + suma } : j)),
-    ronda: { ...p.ronda, acertante: quien.nombre, puntos: suma },
+    jugadores: p.jugadores.map((j, i) => (i === indice ? { ...j, puntos: j.puntos + suma - antes } : j)),
+    // Si alguien la ha sacado, la solución ya no es secreto de nadie y
+    // el reloj no pinta nada: se destapa y se para.
+    ronda: { ...p.ronda, aciertos, destapada: true },
     fin: null,
-    fase: 'resuelta',
-    historia: [remate, ...p.historia],
   }
+}
+
+/** Me he equivocado de nombre: fuera, y se le quitan sus puntos. */
+export function desapunta(p: Partida, nombre: string, ahora = Date.now()): Partida {
+  if (p.fase !== 'sonando') return p
+  const suyo = p.ronda.aciertos.find((a) => a.nombre === nombre)
+  if (!suyo) return p
+  return {
+    ...p,
+    emitido: ahora,
+    jugadores: p.jugadores.map((j) =>
+      j.nombre === nombre ? { ...j, puntos: Math.max(0, j.puntos - suyo.puntos) } : j,
+    ),
+    ronda: { ...p.ronda, aciertos: p.ronda.aciertos.filter((a) => a.nombre !== nombre) },
+  }
+}
+
+/**
+ * Cómo se lee una lista de apuntados: «Vero», «Vero (3) y Javi (2)»,
+ * «Vero (3), Javi (2) y Leo (1)». Con los puntos solo cuando dicen algo,
+ * que «Vero (1) sacó» sobra.
+ */
+export function comoSeLeen(aciertos: Apunte[]): string {
+  const conPuntos = aciertos.length > 1 || (aciertos[0]?.puntos ?? 1) > 1
+  const trozos = aciertos.map((a) => (conPuntos ? `${a.nombre} (${a.puntos})` : a.nombre))
+  if (trozos.length <= 1) return trozos[0] ?? ''
+  return `${trozos.slice(0, -1).join(', ')} y ${trozos[trozos.length - 1]}`
+}
+
+/**
+ * Se cierra la ronda: con los que la sacaron, o con «no la sacó nadie».
+ * Lo dice el que lleva el mando, y solo él.
+ *
+ * El reloj NO hace esto por su cuenta, que es lo que parecía razonable y
+ * no lo era: cuando se acaba el tiempo la mesa sigue diciendo títulos, y
+ * la ronda se cerraba sola en medio de la discusión. Así que el reloj
+ * para la música y ya está; cerrar es cosa de una persona, que es la que
+ * oye si alguien la ha dicho.
+ */
+export function cierra(p: Partida, ahora = Date.now()): Partida {
+  if (p.fase !== 'sonando') return p
+  const { aciertos, pista } = p.ronda
+  const linea =
+    aciertos.length === 0
+      ? `Nadie sacó «${pista.titulo}».`
+      : `${comoSeLeen(aciertos)} ${aciertos.length > 1 ? 'sacaron' : 'sacó'} «${pista.titulo}».`
+  return { ...p, emitido: ahora, fin: null, fase: 'resuelta', historia: [linea, ...p.historia] }
 }
 
 /**
@@ -239,28 +305,6 @@ export function arrancaElReloj(p: Partida, ahora = Date.now()): Partida {
   return { ...p, emitido: ahora, fin: ahora + p.segundos * 1000 }
 }
 
-/**
- * No la ha sacado nadie: se destapa y a otra. Lo dice el que lleva el
- * mando, y solo él.
- *
- * El reloj NO hace esto por su cuenta, que es lo que parecía razonable y
- * no lo era: cuando se acaba el tiempo la mesa sigue diciendo nombres de
- * películas, y la ronda se cerraba sola en medio de la discusión. Así que
- * el reloj para la música y ya está; cerrar la ronda es cosa de una
- * persona, que es la que oye si alguien la ha dicho.
- */
-export function nadieLaSaco(p: Partida, ahora = Date.now()): Partida {
-  if (p.fase !== 'sonando') return p
-  return {
-    ...p,
-    emitido: ahora,
-    ronda: { ...p.ronda, puntos: 0 },
-    fin: null,
-    fase: 'resuelta',
-    historia: [`Nadie sacó «${p.ronda.pista.titulo}».`, ...p.historia],
-  }
-}
-
 /** A la siguiente, o al marcador final si ya no quedan. */
 export function siguiente(p: Partida, saca: SacaPista, azar: () => number = Math.random, ahora = Date.now()): Partida {
   if (p.fase !== 'resuelta') return p
@@ -271,7 +315,7 @@ export function siguiente(p: Partida, saca: SacaPista, azar: () => number = Math
     ...p,
     emitido: ahora,
     usadas: [...p.usadas, pista.id],
-    ronda: { pista, acertante: null, puntos: 0, destapada: false },
+    ronda: { pista, aciertos: [], destapada: false },
     numero: p.numero + 1,
     fin: null,
     fase: 'sonando',
@@ -292,7 +336,7 @@ export function otraPartida(
     emitido: ahora,
     jugadores: p.jugadores.map((j) => ({ ...j, puntos: 0 })),
     usadas: [...p.usadas, pista.id],
-    ronda: { pista, acertante: null, puntos: 0, destapada: false },
+    ronda: { pista, aciertos: [], destapada: false },
     numero: 1,
     fin: null,
     fase: 'sonando',
@@ -387,7 +431,7 @@ export function trastosDe(llave: string) {
         const crudo = localStorage.getItem(llave)
         if (!crudo) return null
         const p = JSON.parse(crudo) as Partida
-        return p.version === 5 ? p : null
+        return p.version === 6 ? p : null
       } catch {
         return null
       }

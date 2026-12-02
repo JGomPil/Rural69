@@ -17,6 +17,7 @@ import { MusicaJugadores } from './MusicaJugadores'
 import { MusicaPartida } from './MusicaPartida'
 import { useMesa } from '../../lib/juegos/sincronia'
 import {
+  cierra,
   nuevaPartida,
   otraPartida,
   sacaPistaDe,
@@ -83,7 +84,7 @@ export function JuegoDeMusica({
   // reglas —la ficha vivía en otro sitio—, así que se da por terminada y la
   // mesa vuelve a la pantalla de empezar.
   const yaLimpiada = useRef(false)
-  const vieja = mesa.partida !== null && mesa.partida.version !== 5
+  const vieja = mesa.partida !== null && mesa.partida.version !== 6
   useEffect(() => {
     if (!vieja || yaLimpiada.current) return
     yaLimpiada.current = true
@@ -178,7 +179,10 @@ export function JuegoDeMusica({
             aSolas={mesa.aSolas}
             desfase={mesa.desfase}
             onCambia={mesa.publica}
-            onSiguiente={() => mesa.partida && mesa.publica(siguiente(mesa.partida, saca))}
+            // Cerrar y pasar, de un toque: con gente apuntada no hay
+            // nada más que decidir, y en un juego de salón cada toque
+            // de más es un «¿y ahora qué le doy?».
+            onSiguiente={() => mesa.partida && mesa.publica(siguiente(cierra(mesa.partida), saca))}
             onOtra={() => {
               if (!mesa.partida) return
               const otra = otraPartida(mesa.partida, saca)

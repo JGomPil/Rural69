@@ -22,7 +22,8 @@ export function QueCancionSuena() {
         <>
           Suenan treinta segundos de una canción y se grita cuál es. La música sale por{' '}
           <strong>un solo móvil</strong> —el que esté al lado del altavoz—, y ese mismo destapa la
-          solución y apunta quién la sacó, con uno, dos o tres puntos. Nadie escribe nada.
+          solución y apunta a los que la sacaron, de uno en uno y cada uno con lo suyo: uno, dos o
+          tres puntos. Nadie escribe nada.
         </>
       }
       comoSeJuega={
@@ -40,11 +41,19 @@ export function QueCancionSuena() {
             todavía abierta. Se mira, se discute con la prueba delante y entonces se da el punto.
           </p>
           <p>
-            <strong>De uno a tres puntos, y los pones tú.</strong> Uno si solo sale el título; dos
-            si salen el título y el grupo; tres si además la canta o se levanta a bailarla. Se
-            eligen al tocar el nombre del que acertó, que es la discusión que la mesa ya tenía a
-            voces —«yo he dicho el grupo», «sí, pero no sabías cuál era»—, solo que ahora cuenta
-            para el marcador.
+            <strong>De uno a tres puntos, y los pones tú.</strong> Uno si sale el título{' '}
+            <strong>o</strong> el grupo; dos si salen el título <strong>y</strong> el grupo; tres si
+            además la canta o se levanta a bailarla. Se eligen al tocar el nombre del que acertó,
+            que es la discusión que la mesa ya tenía a voces —«yo he dicho el grupo», «sí, pero no
+            sabías cuál era»—, solo que ahora cuenta para el marcador.
+          </p>
+          <p>
+            <strong>Y la pueden sacar varios.</strong> En el salón la gritan tres a la vez y no
+            todos la gritan igual: uno suelta el título, otro el título y el grupo, y otro se
+            levanta a bailarla. Se van apuntando uno a uno —cada uno con su nota— y la ronda se
+            cierra cuando ya no queda nadie que reclame. Si te equivocas de nombre, se le quita con
+            la cruz; y si alguien reclama que él también la cantaba, se toca su nombre y se le
+            cambia la nota.
           </p>
           <p>
             <strong>El reloj no cierra la ronda.</strong> Cuando se acaba el tiempo la música se
