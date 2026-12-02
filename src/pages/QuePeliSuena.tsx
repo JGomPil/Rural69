@@ -40,6 +40,11 @@ export function QuePeliSuena() {
             la sacó nadie».
           </p>
           <p>
+            <strong>Y si no hay acuerdo, se destapa antes de apuntar.</strong> Cuando cuatro han
+            dicho cuatro películas, con «ver la solución» sale cuál era con la ronda todavía
+            abierta: se ve quién dio en el clavo y luego se le apunta el punto.
+          </p>
+          <p>
             Lo que vale y lo que no lo decide la mesa, como en el salón de casa: «la de los piratas»
             cuenta si todo el mundo está de acuerdo.
           </p>

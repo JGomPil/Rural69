@@ -1,5 +1,5 @@
 import { JuegoDeMusica } from '../components/juegos/JuegoDeMusica'
-import { CATEGORIAS, cargaLasCanciones } from '../lib/juegos/canciones'
+import { CATEGORIAS, PREMIOS, cargaLasCanciones } from '../lib/juegos/canciones'
 
 export function QueCancionSuena() {
   return (
@@ -17,11 +17,12 @@ export function QueCancionSuena() {
       rondasPorDefecto={15}
       carga={cargaLasCanciones}
       categorias={CATEGORIAS}
+      premios={PREMIOS}
       comoVa={
         <>
           Suenan treinta segundos de una canción y se grita cuál es. La música sale por{' '}
-          <strong>un solo móvil</strong> —el que esté al lado del altavoz—, y ese mismo apunta quién
-          la ha sacado. Nadie escribe nada.
+          <strong>un solo móvil</strong> —el que esté al lado del altavoz—, y ese mismo destapa la
+          solución y apunta quién la sacó, con uno, dos o tres puntos. Nadie escribe nada.
         </>
       }
       comoSeJuega={
@@ -33,15 +34,23 @@ export function QueCancionSuena() {
             toca el nombre del que la ha sacado y a la siguiente.
           </p>
           <p>
-            <strong>Vale el título y vale el grupo</strong>, que en el salón se grita lo que salga
-            antes. Como lo que vale lo decide la mesa, también valen los acuerdos de la casa: que
-            haya que decir las dos cosas, o que el que la cante entera se lleve dos puntos.
+            <strong>Primero se destapa y luego se apunta.</strong> Cuando cinco gritan cinco cosas a
+            la vez, ni el que lleva el mando sabe quién dio en el clavo: para eso está el botón de{' '}
+            <strong>«ver la solución»</strong>, que enseña la canción y el grupo con la ronda
+            todavía abierta. Se mira, se discute con la prueba delante y entonces se da el punto.
+          </p>
+          <p>
+            <strong>De uno a tres puntos, y los pones tú.</strong> Uno si solo sale el título; dos
+            si salen el título y el grupo; tres si además la canta o se levanta a bailarla. Se
+            eligen al tocar el nombre del que acertó, que es la discusión que la mesa ya tenía a
+            voces —«yo he dicho el grupo», «sí, pero no sabías cuál era»—, solo que ahora cuenta
+            para el marcador.
           </p>
           <p>
             <strong>El reloj no cierra la ronda.</strong> Cuando se acaba el tiempo la música se
             para y ya está: si alguien la saca entonces, se le apunta igual. La ronda la cierra el
-            moderador, con el nombre del que acertó o con «no la sacó nadie». Con cinco segundos la
-            música es un fogonazo y la discusión viene después.
+            moderador, con el nombre del que acertó o con «no la sacó nadie». Con cinco o diez
+            segundos la música es un fogonazo y la discusión viene después.
           </p>
           <p>
             <strong>Suena en un solo móvil</strong>, el que esté más cerca del altavoz. Diez

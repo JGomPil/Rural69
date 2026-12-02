@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
+  Eye,
   Flag,
   Hourglass,
   History,
@@ -18,11 +19,13 @@ import {
   acierta,
   arrancaElReloj,
   clasificacion,
+  destapa,
   nadieLaSaco,
   refrescaElSonido,
   restanteDe,
   tomaElMando,
   type Partida,
+  type Premio,
 } from '../../lib/juegos/musica'
 
 export function MusicaPartida({
@@ -31,6 +34,7 @@ export function MusicaPartida({
   miNombre,
   cosa,
   etiqueta,
+  premios,
   aSolas,
   desfase,
   onCambia,
@@ -46,6 +50,11 @@ export function MusicaPartida({
   cosa: string
   /** El montón del que se tira, si no es «de todo». */
   etiqueta?: string | null
+  /**
+   * La escala de puntos, si el juego la trae. Sin ella se toca el
+   * nombre del que acertó y es un punto, como siempre.
+   */
+  premios?: Premio[]
   /** Sin línea: un solo móvil hace de todo, también de altavoz. */
   aSolas: boolean
   desfase: number
@@ -57,6 +66,20 @@ export function MusicaPartida({
   const [, repinta] = useState(0)
   const [sonando, setSonando] = useState(false)
   const [mudo, setMudo] = useState(false)
+  /**
+   * A quién se le está apuntando, mientras se elige cuánto se lleva.
+   * Es el paso de en medio y es de este móvil: no hay por qué contarle
+   * a los demás que el que apunta está dudando.
+   */
+  const [aQuien, setAQuien] = useState<number | null>(null)
+  /**
+   * Si la canción ya ha sonado en esta ronda. «Ver la solución» no sale
+   * antes: con el botón ahí desde el principio, un dedo torpe destapa
+   * la canción antes de que nadie la haya oído y la ronda se va a la
+   * basura. En los móviles que no ponen la música no hay manera de
+   * saberlo, así que ahí sale siempre.
+   */
+  const [haSonado, setHaSonado] = useState(false)
   /** El audio no se puede traer: sin internet, o la URL ha caducado del todo. */
   const [roto, setRoto] = useState(false)
   const audio = useRef<HTMLAudioElement | null>(null)
@@ -64,6 +87,17 @@ export function MusicaPartida({
   const corte = useRef<number | null>(null)
   const ultimoTic = useRef(0)
   const comoEstaba = useRef<string | null>(null)
+  /**
+   * El `fin` de la cuenta atrás que ya se ha rematado. El remate —parar
+   * la música y tocar el timbre— no puede depender de que haya un
+   * `setInterval` vivo en el instante exacto del final: con la pantalla
+   * apagada los temporizadores se congelan y la música sigue, y si en
+   * ese momento llegaba un cambio de partida el efecto se montaba de
+   * nuevo, veía el tiempo ya cumplido, se iba por la puerta de atrás y
+   * la canción se quedaba sonando con el reloj a cero. Era el misterio
+   * del «lo puse a cinco segundos y no paró».
+   */
+  const seAcabo = useRef(-1)
 
   const soyModerador = aSolas || (miPerfil !== null && partida.moderador?.perfil === miPerfil)
   /**
@@ -75,6 +109,8 @@ export function MusicaPartida({
   const restante = restanteDe(partida, desfase)
   /** Se acabó la cuenta atrás, pero la ronda sigue abierta. */
   const agotado = partida.fase === 'sonando' && partida.fin !== null && restante === 0
+  /** La solución está en pantalla y la ronda todavía sin cerrar. */
+  const destapada = partida.ronda.destapada
   const pista = partida.ronda.pista
   const Cosa = cosa.charAt(0).toUpperCase() + cosa.slice(1)
 
@@ -84,13 +120,35 @@ export function MusicaPartida({
     corte.current = null
   }
 
+  /**
+   * SE ACABÓ EL TIEMPO: fuera la música y el timbre, una sola vez por
+   * cuenta atrás. Lo llaman tres sitios —el intervalo, el montaje del
+   * efecto y el propio sonido— porque cualquiera de los tres puede ser
+   * el primero en darse cuenta, y basta con que lo haga uno.
+   */
+  const remata = () => {
+    const fin = partida.fin
+    if (fin === null || seAcabo.current === fin) return
+    seAcabo.current = fin
+    olvidaElCorte()
+    audio.current?.pause()
+    // El timbre, solo si acaba de pasar: al volver a una partida que se
+    // quedó a medias hace diez minutos no hay que despertar a nadie.
+    if (Date.now() - desfase - fin < 4000) timbre()
+    repinta((n) => n + 1)
+  }
+
   // --- La música -----------------------------------------------------
   // Solo suena en un móvil. Da vueltas a propósito: la preview son
   // treinta segundos y una ronda puede durar noventa.
   useEffect(() => {
     const el = audio.current
     if (!el) return
-    if (!soyModerador || partida.fase !== 'sonando') {
+    // Ni con la solución puesta ni con el reloj ya cumplido se pone
+    // nada sola: si no, cualquier cosa que volviera a montar el efecto
+    // —coger el mando, perder la línea un segundo— arrancaba la
+    // canción de cero cuando ya no había reloj que la parase.
+    if (!soyModerador || partida.fase !== 'sonando' || destapada || agotado) {
       // Parar ya dispara `onPause`, que es quien apaga el indicador.
       el.pause()
       return
@@ -109,7 +167,13 @@ export function MusicaPartida({
         setSonando(false)
         setMudo(true)
       })
-  }, [pista.id, partida.fase, soyModerador])
+  }, [pista.id, partida.fase, soyModerador, destapada, agotado])
+
+  // Al cambiar de ronda, nadie está a medio apuntar y nada ha sonado.
+  useEffect(() => {
+    setAQuien(null)
+    setHaSonado(false)
+  }, [pista.id, partida.fase])
 
   // Y al salir de la pantalla tampoco se queda nada colgando.
   useEffect(() => olvidaElCorte, [])
@@ -156,10 +220,14 @@ export function MusicaPartida({
   // --- El reloj ------------------------------------------------------
   useEffect(() => {
     if (partida.fin === null || partida.fase !== 'sonando') return
-    // Si el tiempo ya se había acabado, aquí no hay nada que contar. Sin
-    // esto, cualquier cosa que repinte la ronda —volver a poner la
-    // canción, por ejemplo— volvía a tocar la campana del final.
-    if (restanteDe(partida, desfase) <= 0) return
+    // Si el tiempo ya se había acabado, se remata aquí mismo en vez de
+    // irse de puntillas: puede que el intervalo de antes no llegara a
+    // verlo —el móvil dormido, un cambio de partida justo en el
+    // segundo malo— y entonces la música no la paraba nadie.
+    if (restanteDe(partida, desfase) <= 0) {
+      remata()
+      return
+    }
     ultimoTic.current = restanteDe(partida, desfase)
     const reloj = setInterval(() => {
       const quedan = restanteDe(partida, desfase)
@@ -174,13 +242,14 @@ export function MusicaPartida({
         return
       }
       clearInterval(reloj)
-      timbre()
       // Se para la música y se queda la ronda abierta: la cierra una
-      // persona, no el reloj. Nada que publicar, solo repintar.
-      audio.current?.pause()
-      repinta((n) => n + 1)
+      // persona, no el reloj.
+      remata()
     }, 150)
     return () => clearInterval(reloj)
+    // `remata` lee la partida de este pintado, y el efecto se vuelve a
+    // montar en cada cambio de partida: no hace falta en la lista.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [partida, desfase, soyModerador])
 
   // El veredicto suena en todos los móviles.
@@ -202,7 +271,15 @@ export function MusicaPartida({
   }, [enMarcha])
 
   if (partida.fase === 'fin') {
-    return <Final partida={partida} cosa={cosa} onOtra={onOtra} onSalir={onSalir} />
+    return (
+      <Final
+        partida={partida}
+        cosa={cosa}
+        porPuntos={Boolean(premios)}
+        onOtra={onOtra}
+        onSalir={onSalir}
+      />
+    )
   }
 
   return (
@@ -216,6 +293,7 @@ export function MusicaPartida({
         onError={() => void arregla()}
         onPlay={() => {
           setSonando(true)
+          setHaSonado(true)
           // El reloj de la ronda empieza aquí, cuando suena de verdad.
           // Si ya estaba andando, `arrancaElReloj` devuelve la misma
           // partida y no hay nada que contar a los demás.
@@ -223,6 +301,17 @@ export function MusicaPartida({
           if (puedoMandar && conReloj !== partida) onCambia(conReloj)
         }}
         onPause={() => setSonando(false)}
+        onTimeUpdate={() => {
+          // La red de seguridad del reloj. Con el móvil en la mesa y la
+          // pantalla apagada, los temporizadores del navegador se
+          // duermen pero el sonido sigue dando vueltas; el propio
+          // sonido, en cambio, avisa cada cuarto de segundo mientras
+          // suena, y eso no se duerme. Pasado el tiempo, corta.
+          if (partida.fase !== 'sonando') return
+          if (partida.fin === null || seAcabo.current === partida.fin) return
+          if (restanteDe(partida, desfase) > 0) return
+          remata()
+        }}
       />
 
       <div className="flex items-center justify-between gap-3">
@@ -243,109 +332,181 @@ export function MusicaPartida({
 
       {partida.fase === 'sonando' ? (
         <>
-          <Tarjeta className="space-y-4 p-5 text-center">
-            <div
-              className={`mx-auto flex size-20 items-center justify-center rounded-full ${
-                sonando ? 'animate-pulse bg-bosque-100 text-bosque-700' : 'bg-beige text-suave'
-              }`}
-            >
-              <Music size={34} />
-            </div>
-
-            {soyModerador ? (
-              <>
-                <p className="text-sm text-tenue">
-                  {sonando
-                    ? 'Está sonando en este móvil. Súbele el volumen.'
-                    : agotado
-                      ? 'Se acabó el tiempo y la música se ha parado. Puedes volver a ponerla.'
-                      : 'Dale para que suene. Si es un iPhone, quítale el silencio del lateral.'}
-                </p>
-                {roto && (
-                  <p className="text-xs text-tierra-700">
-                    No hay manera de traer la música. Mira si tienes internet; si no, saltad a la
-                    siguiente con «nos rendimos».
-                  </p>
-                )}
-                {mudo && !sonando && !roto && (
-                  <p className="text-xs text-tierra-700">
-                    El móvil no deja sonar nada hasta que toques la pantalla. Toca el botón.
-                  </p>
-                )}
-                <div className="flex flex-wrap justify-center gap-2">
-                  <Boton
-                    variante={sonando ? 'secundario' : 'primario'}
-                    onClick={() => {
-                      despiertaElSonido()
-                      const el = audio.current
-                      if (!el) return
-                      olvidaElCorte()
-                      if (sonando) el.pause()
-                      else void el.play().catch(() => setMudo(true))
-                    }}
-                  >
-                    {sonando ? <Pause size={17} /> : <Play size={17} />}
-                    {sonando ? 'Parar' : 'Que suene'}
-                  </Boton>
-                  {partida.segundos > 0 && (
-                    <Boton variante="suave" onClick={() => vuelveASonar(partida.segundos)}>
-                      <RefreshCw size={16} /> Otra vez, {partida.segundos} s
-                    </Boton>
-                  )}
+          {destapada ? (
+            <Tarjeta className="space-y-2 p-5 text-center">
+              <div className="mx-auto flex size-20 items-center justify-center rounded-full bg-tierra-100 text-tierra-700">
+                <Music size={34} />
+              </div>
+              <p className="text-xs font-semibold tracking-wide text-suave uppercase">Era</p>
+              <h2 className="font-display text-2xl text-bosque-800">{pista.titulo}</h2>
+              <p className="text-sm text-tenue">
+                {pista.anyo} · {pista.pie}
+              </p>
+              {pista.alias.length > 0 && (
+                <p className="text-xs text-suave">O, como la llama media España, «{pista.alias[0]}».</p>
+              )}
+              {soyModerador && (
+                <div className="pt-2">
                   <Boton variante="suave" onClick={() => vuelveASonar(null)}>
-                    <Music size={16} /> Entera
+                    <Play size={16} /> Oírla otra vez
                   </Boton>
                 </div>
-                <p className="text-xs text-suave">
-                  «Otra vez» la pone desde el principio y la corta a los {partida.segundos || 30}{' '}
-                  segundos, como en la ronda. «Entera» deja correr todo lo que suelta la tienda, que
-                  son treinta segundos.
-                </p>
-              </>
-            ) : (
-              <>
-                <p className="text-sm text-tenue">
-                  {partida.moderador
-                    ? `Suena en el móvil de ${partida.moderador.nombre}, y ahí se apuntan los aciertos.`
-                    : 'Nadie está poniendo la música.'}
-                </p>
-                <Boton
-                  variante="secundario"
-                  onClick={() => {
-                    despiertaElSonido()
-                    if (miPerfil) onCambia(tomaElMando(partida, miPerfil, miNombre))
-                  }}
-                >
-                  <Volume2 size={17} /> Que suene aquí
-                </Boton>
-              </>
-            )}
-          </Tarjeta>
+              )}
+            </Tarjeta>
+          ) : (
+            <Tarjeta className="space-y-4 p-5 text-center">
+              <div
+                className={`mx-auto flex size-20 items-center justify-center rounded-full ${
+                  sonando ? 'animate-pulse bg-bosque-100 text-bosque-700' : 'bg-beige text-suave'
+                }`}
+              >
+                <Music size={34} />
+              </div>
+
+              {soyModerador ? (
+                <>
+                  <p className="text-sm text-tenue">
+                    {sonando
+                      ? 'Está sonando en este móvil. Súbele el volumen.'
+                      : agotado
+                        ? 'Se acabó el tiempo y la música se ha parado. Puedes volver a ponerla.'
+                        : 'Dale para que suene. Si es un iPhone, quítale el silencio del lateral.'}
+                  </p>
+                  {roto && (
+                    <p className="text-xs text-tierra-700">
+                      No hay manera de traer la música. Mira si tienes internet; si no, saltad a la
+                      siguiente con «nos rendimos».
+                    </p>
+                  )}
+                  {mudo && !sonando && !roto && (
+                    <p className="text-xs text-tierra-700">
+                      El móvil no deja sonar nada hasta que toques la pantalla. Toca el botón.
+                    </p>
+                  )}
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <Boton
+                      variante={sonando ? 'secundario' : 'primario'}
+                      onClick={() => {
+                        despiertaElSonido()
+                        const el = audio.current
+                        if (!el) return
+                        olvidaElCorte()
+                        if (sonando) el.pause()
+                        else void el.play().catch(() => setMudo(true))
+                      }}
+                    >
+                      {sonando ? <Pause size={17} /> : <Play size={17} />}
+                      {sonando ? 'Parar' : 'Que suene'}
+                    </Boton>
+                    {partida.segundos > 0 && (
+                      <Boton variante="suave" onClick={() => vuelveASonar(partida.segundos)}>
+                        <RefreshCw size={16} /> Otra vez, {partida.segundos} s
+                      </Boton>
+                    )}
+                    <Boton variante="suave" onClick={() => vuelveASonar(null)}>
+                      <Music size={16} /> Entera
+                    </Boton>
+                  </div>
+                  <p className="text-xs text-suave">
+                    «Otra vez» la pone desde el principio y la corta a los {partida.segundos || 30}{' '}
+                    segundos, como en la ronda. «Entera» deja correr todo lo que suelta la tienda, que
+                    son treinta segundos.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-sm text-tenue">
+                    {partida.moderador
+                      ? `Suena en el móvil de ${partida.moderador.nombre}, y ahí se apuntan los aciertos.`
+                      : 'Nadie está poniendo la música.'}
+                  </p>
+                  <Boton
+                    variante="secundario"
+                    onClick={() => {
+                      despiertaElSonido()
+                      if (miPerfil) onCambia(tomaElMando(partida, miPerfil, miNombre))
+                    }}
+                  >
+                    <Volume2 size={17} /> Que suene aquí
+                  </Boton>
+                </>
+              )}
+            </Tarjeta>
+          )}
 
           {puedoMandar ? (
             <Tarjeta className="space-y-3 p-4">
-              <p className="text-sm font-semibold text-bosque-800">¿Quién la ha sacado?</p>
-              <div className="grid grid-cols-2 gap-2">
-                {partida.jugadores.map((j, i) => (
-                  <Boton key={j.nombre} variante="secundario" ancho onClick={() => onCambia(acierta(partida, i))}>
-                    {j.nombre}
+              {/* Primero se destapa y luego se apunta: cuando cinco gritan
+                  cinco títulos, ni el que lleva el mando sabe cuál era. */}
+              {!destapada && (haSonado || agotado || !soyModerador) && (
+                <Boton variante="secundario" ancho onClick={() => onCambia(destapa(partida))}>
+                  <Eye size={17} /> Ver la solución
+                </Boton>
+              )}
+              {aQuien === null ? (
+                <>
+                  <p className="text-sm font-semibold text-bosque-800">¿Quién la ha sacado?</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {partida.jugadores.map((j, i) => (
+                      <Boton
+                        key={j.nombre}
+                        variante="secundario"
+                        ancho
+                        onClick={() => (premios ? setAQuien(i) : onCambia(acierta(partida, i)))}
+                      >
+                        {j.nombre}
+                      </Boton>
+                    ))}
+                  </div>
+                  <Boton variante="suave" ancho onClick={() => onCambia(nadieLaSaco(partida))}>
+                    <Flag size={16} /> No la sacó nadie
                   </Boton>
-                ))}
-              </div>
-              <Boton variante="suave" ancho onClick={() => onCambia(nadieLaSaco(partida))}>
-                <Flag size={16} /> No la sacó nadie
-              </Boton>
-              <p className="text-xs text-suave">
-                {agotado
-                  ? 'Se acabó el tiempo y la música, pero la ronda sigue: si alguien la dice ahora, se le apunta igual.'
-                  : 'Se dice a voces y tú apuntas. La ronda no se cierra hasta que toques algo de aquí.'}
-              </p>
+                  <p className="text-xs text-suave">
+                    {destapada
+                      ? 'Ya está ahí la solución: mirad quién la había dicho y apúntalo.'
+                      : agotado
+                        ? 'Se acabó el tiempo y la música, pero la ronda sigue: si alguien la dice ahora, se le apunta igual. Y si no hay acuerdo, destápala.'
+                        : 'Se dice a voces y tú apuntas. La ronda no se cierra hasta que toques algo de aquí.'}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-sm font-semibold text-bosque-800">
+                    ¿Cuánto se lleva {partida.jugadores[aQuien]?.nombre}?
+                  </p>
+                  <div className="space-y-2">
+                    {premios?.map((premio) => (
+                      <Boton
+                        key={premio.puntos}
+                        variante="secundario"
+                        ancho
+                        className="justify-start"
+                        onClick={() => onCambia(acierta(partida, aQuien, premio.puntos))}
+                      >
+                        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-bosque-100 text-sm font-bold text-bosque-700 tabular-nums">
+                          {premio.puntos}
+                        </span>
+                        <span className="text-left">{premio.nombre}</span>
+                      </Boton>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setAQuien(null)}
+                    className="w-full text-xs text-suave underline-offset-2 hover:underline"
+                  >
+                    No, fue otro
+                  </button>
+                </>
+              )}
             </Tarjeta>
           ) : (
             <p className="text-center text-sm text-suave">
-              {agotado
-                ? 'Se acabó el tiempo, pero sigue valiendo: grítalo y te lo apuntan.'
-                : 'Grítalo: lo apunta quien lleva la música.'}
+              {destapada
+                ? 'Ya está la solución en el móvil que lleva la música. Ahí se apunta.'
+                : agotado
+                  ? 'Se acabó el tiempo, pero sigue valiendo: grítalo y te lo apuntan.'
+                  : 'Grítalo: lo apunta quien lleva la música.'}
             </p>
           )}
         </>
@@ -353,6 +514,7 @@ export function MusicaPartida({
         <Tarjeta className="space-y-4 p-5 text-center">
           <p className="text-sm font-semibold text-suave">
             {partida.ronda.acertante ? `¡${partida.ronda.acertante} la sacó!` : 'No la sacó nadie.'}
+            {partida.ronda.puntos > 1 && ` ${partida.ronda.puntos} puntos.`}
           </p>
           <h2 className="font-display text-2xl text-bosque-800">{pista.titulo}</h2>
           <p className="text-sm text-tenue">
@@ -428,11 +590,17 @@ const cosas = (cosa: string) => (cosa.endsWith('n') ? cosa.replace(/ón$/, 'ones
 function Final({
   partida,
   cosa,
+  porPuntos,
   onOtra,
   onSalir,
 }: {
   partida: Partida
   cosa: string
+  /**
+   * Con escala de puntos, el marcador son puntos y no canciones: «seis
+   * canciones» cuando tres te las llevaste a tres puntos es mentira.
+   */
+  porPuntos: boolean
   onOtra: () => void
   onSalir: () => void
 }) {
@@ -457,7 +625,8 @@ function Final({
                 {j.nombre}
               </span>
               <span className="tabular-nums">
-                {j.puntos} {j.puntos === 1 ? cosa : cosas(cosa)}
+                {j.puntos}{' '}
+                {porPuntos ? (j.puntos === 1 ? 'punto' : 'puntos') : j.puntos === 1 ? cosa : cosas(cosa)}
               </span>
             </li>
           ))}

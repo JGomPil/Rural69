@@ -4,12 +4,13 @@ import { Boton } from '../ui/Boton'
 import { Campo, Entrada, Lista } from '../ui/Campos'
 import { Tarjeta } from '../ui/Varios'
 import { despiertaElSonido } from '../../lib/juegos/sonido'
-import type { Opciones } from '../../lib/juegos/musica'
+import type { Opciones, Premio } from '../../lib/juegos/musica'
 import type { Member } from '../../lib/types'
 
 // Los tiempos cortos son los que se usan: con noventa segundos la ronda se
-// hace larga hasta cuando nadie la saca, y con cinco es a muerte súbita.
-const TIEMPOS = [45, 30, 15, 5, 0]
+// hace larga hasta cuando nadie la saca; diez es el que piden casi siempre
+// —da para el estribillo— y cinco es a muerte súbita.
+const TIEMPOS = [45, 30, 15, 10, 5, 0]
 const RONDAS = [5, 10, 15, 20, 30, 50]
 
 export function MusicaJugadores({
@@ -18,6 +19,7 @@ export function MusicaJugadores({
   categorias,
   cosas,
   comoVa,
+  premios,
   segundosPorDefecto,
   rondasPorDefecto,
   onEmpezar,
@@ -31,6 +33,8 @@ export function MusicaJugadores({
   cosas: string
   /** El párrafo de «cómo va esto», que cambia de un juego a otro. */
   comoVa: ReactNode
+  /** La escala de puntos, si el juego la trae. Solo para contarla aquí. */
+  premios?: Premio[]
   segundosPorDefecto: number
   rondasPorDefecto: number
   onEmpezar: (o: Omit<Opciones, 'moderador'>) => void
@@ -193,6 +197,27 @@ export function MusicaJugadores({
               : ` La música se repite hasta que se acaben los ${segundos} segundos.`}
           {segundos > 0 && ' Cuando se acaba, la ronda sigue abierta: la cierra el que lleva el mando.'}
         </p>
+        {premios && premios.length > 1 && (
+          <div className="space-y-1.5 rounded-2xl bg-beige px-3.5 py-3">
+            <p className="text-sm font-semibold text-bosque-800">
+              Lo que vale un acierto lo eliges tú
+            </p>
+            <ul className="space-y-0.5 text-sm text-tenue">
+              {premios.map((p) => (
+                <li key={p.puntos} className="flex items-center gap-2">
+                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-bosque-100 text-xs font-bold text-bosque-700 tabular-nums">
+                    {p.puntos}
+                  </span>
+                  {p.nombre}
+                </li>
+              ))}
+            </ul>
+            <p className="text-xs text-suave">
+              Al tocar el nombre del que la sacó se eligen. Y antes de apuntar nada se puede ver la
+              solución, para saber quién de los que gritaron dio en el clavo.
+            </p>
+          </div>
+        )}
       </Tarjeta>
 
       <Boton

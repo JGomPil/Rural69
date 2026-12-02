@@ -26,6 +26,7 @@ import {
   type Opciones,
   type Partida,
   type Pista,
+  type Premio,
 } from '../../lib/juegos/musica'
 
 export function JuegoDeMusica({
@@ -41,6 +42,7 @@ export function JuegoDeMusica({
   rondasPorDefecto,
   carga,
   categorias,
+  premios,
 }: {
   /** La fila de `game_sessions`: «quepeli», «quecancion». */
   juego: string
@@ -60,6 +62,11 @@ export function JuegoDeMusica({
   carga: () => Promise<Pista[]>
   /** Los montones que puede elegir la mesa. Sin esto, se juega con todo. */
   categorias?: Categoria[]
+  /**
+   * La escala de puntos: de uno a tres, según lo que haya demostrado
+   * saber el que la sacó. Sin esto, un acierto es un punto.
+   */
+  premios?: Premio[]
 }) {
   const { perfil } = useAuth()
   const { miembros } = useGrupo()
@@ -76,7 +83,7 @@ export function JuegoDeMusica({
   // reglas —la ficha vivía en otro sitio—, así que se da por terminada y la
   // mesa vuelve a la pantalla de empezar.
   const yaLimpiada = useRef(false)
-  const vieja = mesa.partida !== null && mesa.partida.version !== 4
+  const vieja = mesa.partida !== null && mesa.partida.version !== 5
   useEffect(() => {
     if (!vieja || yaLimpiada.current) return
     yaLimpiada.current = true
@@ -167,6 +174,7 @@ export function JuegoDeMusica({
             miNombre={perfil?.display_name ?? 'Alguien'}
             cosa={cosa}
             etiqueta={etiqueta}
+            premios={premios}
             aSolas={mesa.aSolas}
             desfase={mesa.desfase}
             onCambia={mesa.publica}
@@ -193,6 +201,7 @@ export function JuegoDeMusica({
             categorias={conCuentas}
             cosas={cosas}
             comoVa={comoVa}
+            premios={premios}
             segundosPorDefecto={segundosPorDefecto}
             rondasPorDefecto={rondasPorDefecto}
             onEmpezar={empieza}

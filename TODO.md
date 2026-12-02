@@ -441,11 +441,19 @@ rodado, saldrá solo durante la escapada, igual que el panel.
       en tres grupos: por estilo —rock, heavy, pop, rap y reguetón—, por época —seis
       décadas que cubren todos los años sin huecos, de los 50 a hoy— y por idioma
       —español, o españolas de toda la vida—. El estilo
-      lo manda el grupo y las rondas se recortan a lo que tenga el montón. Vale
-      el título y vale el grupo. Reloj de 45, 30, 15 o 5 segundos —o sin reloj— y de 5
-      a 50 rondas; por defecto 30 segundos y 15 canciones, que una conocida se saca en
-      cuatro segundos. Las reglas y las dos pantallas son las mismas para los
-      dos juegos, con la palabra y el repertorio por parámetro. 23 pruebas.
+      lo manda el grupo y las rondas se recortan a lo que tenga el montón. Primero
+      se destapa y luego se apunta: cuando la canción ya ha sonado sale «ver la
+      solución», que la enseña con la ronda todavía abierta, porque gritando cinco
+      títulos a la vez ni el que lleva el mando sabe quién dio en el clavo. Y el
+      acierto vale de uno a tres, lo elige el que apunta: solo el título, título y
+      grupo, o además cantarla o bailarla. Reloj de 45, 30, 15, 10 o 5 segundos —o
+      sin reloj— y de 5 a 50 rondas; por defecto 30 segundos y 15 canciones, que una
+      conocida se saca en cuatro segundos. El remate del reloj —parar la música y
+      tocar el timbre— ya no depende de que haya un temporizador vivo en el segundo
+      exacto: con la pantalla apagada se congelan y la canción se quedaba sonando con
+      el reloj a cero, así que lo dispara también el propio sonido. Las reglas y las
+      dos pantallas son las mismas para los dos juegos, con la palabra, el repertorio
+      y la escala de puntos por parámetro. 32 pruebas.
       (`src/lib/juegos/musica.ts`, `canciones.ts`, `canciones.json`,
       `components/juegos/JuegoDeMusica.tsx`)
 - [ ] **Más juegos.** El cajón está hecho para eso.

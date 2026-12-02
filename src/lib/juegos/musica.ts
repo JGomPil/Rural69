@@ -20,9 +20,16 @@
 //     está en el grito, y mientras uno teclea «la guerra de las
 //     galaxias» la mesa ya lo ha dicho tres veces. Quien modera toca el
 //     nombre del que la ha sacado y a la siguiente.
-//   · Un punto por acierto, sin bonus por rapidez. Probé a dar doble
-//     al que corre y lo quité: hay que explicarlo, y un juego de salón
-//     que necesita explicar el marcador ya ha perdido.
+//   · Primero se destapa y luego se apunta. Cuando cinco gritan cinco
+//     títulos a la vez, ni el que lleva el mando sabe cuál era el
+//     bueno, y apuntaba a ojo: ahora hay un botón que enseña la
+//     solución con la ronda todavía abierta, se discute con la prueba
+//     delante y entonces se da el punto.
+//   · Lo que vale un acierto lo elige quien apunta, de uno a tres: el
+//     que solo saca el título no se lleva lo mismo que el que suelta
+//     título, grupo y se levanta a bailarla. Bonus por rapidez no, que
+//     eso sí lo probé y hubo que explicarlo; esto no se explica,
+//     porque es la discusión que la mesa ya tenía a voces.
 //
 // Los jugadores son nombres, no cuentas: aquí no juega el móvil de
 // nadie, juega la gente que está en el sofá. Por eso no hay sillas que
@@ -68,6 +75,17 @@ export interface Jugador {
   puntos: number
 }
 
+/**
+ * Lo que se lleva el que la saca. Cada juego trae su escala —en las
+ * canciones, lo que has demostrado saber— y la elige quien apunta al
+ * tocar el nombre. Un juego sin escala da un punto y a la siguiente.
+ */
+export interface Premio {
+  puntos: number
+  /** Lo que dice el botón: «Título y grupo». */
+  nombre: string
+}
+
 export type Fase = 'sonando' | 'resuelta' | 'fin'
 
 /**
@@ -84,6 +102,14 @@ export interface Ronda {
   pista: Pista
   /** Quién la sacó, por nombre. `null` si se acabó el tiempo. */
   acertante: string | null
+  /** Lo que se llevó: de uno a tres, o cero si no la sacó nadie. */
+  puntos: number
+  /**
+   * La solución ya está en pantalla con la ronda todavía abierta. Es el
+   * paso de en medio: se destapa, se ve quién de los que gritaron había
+   * dado en el clavo, y luego se apunta.
+   */
+  destapada: boolean
 }
 
 export interface Partida {
@@ -92,9 +118,10 @@ export interface Partida {
    * medias de la versión anterior se cierran solas en vez de pintarse
    * mal. La 2 era la del «¿Qué peli suena?» con la ficha dentro de
    * `ronda.banda`; la 3, la ficha convertida en `Pista` para los dos
-   * juegos; la 4 añade el montón elegido.
+   * juegos; la 4 añade el montón elegido; la 5, el paso de destapar y
+   * los puntos de uno a tres.
    */
-  version: 4
+  version: 5
   /** Hora del envío. La mesa compartida la necesita para el desfase. */
   emitido: number
   jugadores: Jugador[]
@@ -141,11 +168,11 @@ export function nuevaPartida(
   const pista = saca([], azar)
   if (!pista) return null
   return {
-    version: 4,
+    version: 5,
     emitido: ahora,
     jugadores: o.nombres.map((nombre) => ({ nombre, puntos: 0 })),
     usadas: [pista.id],
-    ronda: { pista, acertante: null },
+    ronda: { pista, acertante: null, puntos: 0, destapada: false },
     numero: 1,
     rondas: o.rondas,
     segundos: o.segundos,
@@ -160,25 +187,46 @@ export function nuevaPartida(
 }
 
 /**
- * La ha sacado alguien: punto y a destapar. Quien lo dice es el móvil
- * que lleva el mando, tocando el nombre del que ha gritado.
+ * La ha sacado alguien: puntos y a cerrar. Quien lo dice es el móvil que
+ * lleva el mando, tocando el nombre del que ha gritado y eligiendo lo
+ * que se lleva —uno si solo sacó el título, tres si además la canta—.
  *
  * Va por sitio en la lista y no por cuenta a propósito: el que grita
  * puede no tener móvil en la mano, o puede no tener cuenta siquiera.
  */
-export function acierta(p: Partida, indice: number, ahora = Date.now()): Partida {
+export function acierta(p: Partida, indice: number, puntos = 1, ahora = Date.now()): Partida {
   if (p.fase !== 'sonando') return p
   const quien = p.jugadores[indice]
   if (!quien) return p
+  // Un acierto nunca vale cero: si la pantalla manda una burrada, un punto.
+  const suma = Math.max(1, Math.round(puntos))
+  const remate =
+    suma === 1
+      ? `${quien.nombre} sacó «${p.ronda.pista.titulo}».`
+      : `${quien.nombre} sacó «${p.ronda.pista.titulo}», ${suma} puntos.`
   return {
     ...p,
     emitido: ahora,
-    jugadores: p.jugadores.map((j, i) => (i === indice ? { ...j, puntos: j.puntos + 1 } : j)),
-    ronda: { ...p.ronda, acertante: quien.nombre },
+    jugadores: p.jugadores.map((j, i) => (i === indice ? { ...j, puntos: j.puntos + suma } : j)),
+    ronda: { ...p.ronda, acertante: quien.nombre, puntos: suma },
     fin: null,
     fase: 'resuelta',
-    historia: [`${quien.nombre} sacó «${p.ronda.pista.titulo}».`, ...p.historia],
+    historia: [remate, ...p.historia],
   }
+}
+
+/**
+ * «A ver, ¿qué era?». Enseña la solución sin cerrar la ronda, que es lo
+ * que faltaba: en el salón se gritan cuatro títulos a la vez y después
+ * nadie sabe quién acertó, ni el que apunta. Así que se destapa, se
+ * mira con la prueba delante, y entonces se da el punto.
+ *
+ * El reloj se para aquí y no vuelve: con la solución en pantalla ya no
+ * hay nada que cronometrar.
+ */
+export function destapa(p: Partida, ahora = Date.now()): Partida {
+  if (p.fase !== 'sonando' || p.ronda.destapada) return p
+  return { ...p, emitido: ahora, fin: null, ronda: { ...p.ronda, destapada: true } }
 }
 
 /**
@@ -187,7 +235,7 @@ export function acierta(p: Partida, indice: number, ahora = Date.now()): Partida
  * verdad. Si ya estaba corriendo, no lo toca.
  */
 export function arrancaElReloj(p: Partida, ahora = Date.now()): Partida {
-  if (p.fase !== 'sonando' || p.segundos <= 0 || p.fin !== null) return p
+  if (p.fase !== 'sonando' || p.ronda.destapada || p.segundos <= 0 || p.fin !== null) return p
   return { ...p, emitido: ahora, fin: ahora + p.segundos * 1000 }
 }
 
@@ -206,6 +254,7 @@ export function nadieLaSaco(p: Partida, ahora = Date.now()): Partida {
   return {
     ...p,
     emitido: ahora,
+    ronda: { ...p.ronda, puntos: 0 },
     fin: null,
     fase: 'resuelta',
     historia: [`Nadie sacó «${p.ronda.pista.titulo}».`, ...p.historia],
@@ -222,7 +271,7 @@ export function siguiente(p: Partida, saca: SacaPista, azar: () => number = Math
     ...p,
     emitido: ahora,
     usadas: [...p.usadas, pista.id],
-    ronda: { pista, acertante: null },
+    ronda: { pista, acertante: null, puntos: 0, destapada: false },
     numero: p.numero + 1,
     fin: null,
     fase: 'sonando',
@@ -243,7 +292,7 @@ export function otraPartida(
     emitido: ahora,
     jugadores: p.jugadores.map((j) => ({ ...j, puntos: 0 })),
     usadas: [...p.usadas, pista.id],
-    ronda: { pista, acertante: null },
+    ronda: { pista, acertante: null, puntos: 0, destapada: false },
     numero: 1,
     fin: null,
     fase: 'sonando',
@@ -270,10 +319,17 @@ export function tomaElMando(p: Partida, perfil: string, nombre: string, ahora = 
 
 // --- Cuentas de pantalla ---------------------------------------------
 
-/** Segundos que quedan, con el desfase del reloj de este móvil. */
+/**
+ * Segundos que quedan, descontando lo que va del reloj del que publicó
+ * la partida al de este móvil. El `fin` viaja como instante del reloj
+ * del otro, así que para compararlo con la hora de aquí hay que
+ * RESTAR la diferencia; sumándola —como estaba, y al revés que en el
+ * Furor y el Trivial— la cuenta atrás de los que miran salía
+ * disparatada en cuanto los dos relojes no iban a la par.
+ */
 export function restanteDe(p: Partida, desfase = 0, ahora = Date.now()): number {
   if (p.fin === null) return 0
-  return Math.max(0, Math.ceil((p.fin - (ahora + desfase)) / 1000))
+  return Math.max(0, Math.ceil((p.fin - (ahora - desfase)) / 1000))
 }
 
 export function clasificacion(p: Partida): Jugador[] {
@@ -331,7 +387,7 @@ export function trastosDe(llave: string) {
         const crudo = localStorage.getItem(llave)
         if (!crudo) return null
         const p = JSON.parse(crudo) as Partida
-        return p.version === 4 ? p : null
+        return p.version === 5 ? p : null
       } catch {
         return null
       }
