@@ -239,7 +239,11 @@ const CANCIONES = [
   { titulo: 'Enjoy the Silence', artista: 'Depeche Mode', anyo: 1990 },
   { titulo: 'Nothing Compares 2 U', artista: "Sinéad O'Connor", anyo: 1990 },
   // De Radiohead la tienda española no vende el «Creep» del disco, solo el
-  // acústico del EP y una pila de versiones. Esta sí está.
+  // acústico del EP y una pila de versiones. Y no es la mentira de la
+  // previsualización: el «Pablo Honey» no existe en la tienda de España,
+  // preguntado por el disco entero. Es un hueco del catálogo, así que el
+  // «Creep» sigue en la lista y sigue siendo el único fallo de cada
+  // vuelta. Esta sí está.
   { titulo: 'Karma Police', artista: 'Radiohead', anyo: 1997 },
   { titulo: 'Everybody Hurts', artista: 'R.E.M.', anyo: 1992 },
   // De Rage Against the Machine la tienda española solo tiene los directos
@@ -701,12 +705,14 @@ const CANCIONES = [
   // no tiene montón propio y cae en «pop y baile», que de las cuatro
   // cosas que se piden en un salón es la que menos chirría.
   //
-  // Del lote se queda fuera «The Gambler»: la tienda tiene la ficha pero
-  // ninguna de sus versiones trae previsualización en España, y sin los
-  // treinta segundos no hay nada que sonar.
+  // Aquí se quedó fuera «The Gambler»: el buscador lo devolvía sin
+  // previsualización en todas sus versiones. Era mentira —lo mismo que le
+  // pasó al Barry White—, y entra. Esa mentira se mira sola desde que
+  // `conSonido` lo confirma antes de rendirse.
   { titulo: 'Coat of Many Colors', artista: 'Dolly Parton', anyo: 1971 },
   { titulo: 'Jolene', artista: 'Dolly Parton', anyo: 1973 },
   { titulo: '9 to 5', artista: 'Dolly Parton', anyo: 1980 },
+  { titulo: 'The Gambler', artista: 'Kenny Rogers', anyo: 1978 },
   { titulo: 'Coward of the County', artista: 'Kenny Rogers', anyo: 1979 },
   { titulo: 'Mis muñecas', artista: 'Nosoträsh', anyo: 1997 },
   { titulo: 'Right Round', artista: 'Flo Rida', anyo: 2009 },
@@ -945,7 +951,11 @@ function puntua(ficha, r) {
   if (!mismo && IMPOSTORES.test(r.artistName ?? '')) p -= 7
   // Un trozo de menos de minuto y medio no es la canción, es un interludio.
   if ((r.trackTimeMillis ?? 0) > 0 && r.trackTimeMillis < 90_000) p -= 3
-  if (!r.previewUrl) p -= 99
+  // Aquí NO se mira `previewUrl`, aunque sea lo único que de verdad hace
+  // falta: el buscador lo devuelve vacío en canciones que sí la tienen, y
+  // descartar por eso nos costó el «You're the First, the Last, My
+  // Everything», que venía muda en sus SIETE copias y las tenía todas. De
+  // la previsualización se encarga `conSonido`, que pregunta de frente.
   return p
 }
 
@@ -953,6 +963,44 @@ async function pide(url) {
   const r = await fetch(url)
   if (r.ok) return JSON.parse((await r.text()) || '{}')
   throw new Error(r.status === 403 || r.status === 429 ? `la tienda corta (${r.status})` : `HTTP ${r.status}`)
+}
+
+/**
+ * La primera de la lista que de verdad suena, con su previsualización
+ * puesta.
+ *
+ * El buscador miente en `previewUrl`: lo deja vacío en canciones que sí
+ * la tienen —cuatro veces ya, y una nos costó una canción—. Así que
+ * cuando al candidato le falta no se descarta: se le pregunta de frente
+ * con /lookup, que ese no miente. Si el /lookup también dice que no, esa
+ * está muda de verdad —le pasa al «The Gambler»: fichada y sin sonido— y
+ * se prueba la siguiente.
+ *
+ * Las consultas de más se cuentan y se limitan a tres por canción, que
+ * esto se ejecuta seiscientas veces y la tienda corta.
+ */
+async function conSonido(candidatos) {
+  const buenos = candidatos.filter(({ p }) => p >= 5)
+  let consultas = 0
+  let mentira = false
+  for (const { c, p } of buenos) {
+    if (c.previewUrl) return { elegido: c, puntos: p, consultas, mentira }
+    if (consultas >= 3) continue
+    consultas++
+    await new Promise((s) => setTimeout(s, 2500))
+    let datos
+    try {
+      datos = await pide(`https://itunes.apple.com/lookup?id=${c.trackId}&country=ES`)
+    } catch {
+      continue
+    }
+    const uno = (datos.results ?? [])[0]
+    if (uno?.previewUrl) {
+      mentira = true
+      return { elegido: { ...c, previewUrl: uno.previewUrl }, puntos: p, consultas, mentira }
+    }
+  }
+  return { consultas, mentira }
 }
 
 async function resuelve(ficha) {
@@ -969,7 +1017,9 @@ async function resuelve(ficha) {
     }
     const uno = (datos.results ?? [])[0]
     if (!uno) return { ficha, fallo: 'el identificador no existe en la tienda' }
-    if (!uno.previewUrl) return { ficha, fallo: 'sin previsualización' }
+    // Este sí es definitivo: el /lookup no miente, así que si dice que no
+    // hay previsualización es que la canción está muda en la tienda.
+    if (!uno.previewUrl) return { ficha, fallo: 'muda en la tienda, sin previsualización' }
     return { ficha, elegido: uno, puntos: 'a mano' }
   }
   const term = encodeURIComponent(`${ficha.titulo} ${ficha.artista}${ficha.extra ? ' ' + ficha.extra : ''}`)
@@ -983,7 +1033,11 @@ async function resuelve(ficha) {
   const candidatos = (datos.results ?? []).map((c) => ({ c, p: puntua(ficha, c) })).sort((a, b) => b.p - a.p)
   const mejor = candidatos[0]
   if (!mejor || mejor.p < 5) return { ficha, fallo: 'sin candidato bueno', candidatos: candidatos.slice(0, 3) }
-  return { ficha, elegido: mejor.c, puntos: mejor.p }
+  const suena = await conSonido(candidatos)
+  if (!suena.elegido) {
+    return { ficha, fallo: 'todas mudas en la tienda', candidatos: candidatos.slice(0, 3) }
+  }
+  return { ficha, elegido: suena.elegido, puntos: suena.puntos, mentira: suena.mentira }
 }
 
 // Lo que ya estaba resuelto de una vuelta anterior.
@@ -1042,7 +1096,8 @@ for (const ficha of prueba ? CANCIONES.slice(0, 12) : CANCIONES) {
   })
   console.log(
     `${salida.length}/${CANCIONES.length} · ${ficha.titulo} → ${r.elegido.trackName} — ${r.elegido.artistName}` +
-      (prueba ? ` [${r.elegido.collectionName} · ${(r.elegido.releaseDate ?? '').slice(0, 4)} · ${r.puntos}]` : ''),
+      (prueba ? ` [${r.elegido.collectionName} · ${(r.elegido.releaseDate ?? '').slice(0, 4)} · ${r.puntos}]` : '') +
+      (r.mentira ? ' · el buscador la daba muda y no lo estaba' : ''),
   )
   if (escribiendo) guarda(salida)
   await new Promise((s) => setTimeout(s, 4000))

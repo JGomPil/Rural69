@@ -435,7 +435,7 @@ rodado, saldrá solo durante la escapada, igual que el panel.
       cero para la música y la ronda sigue abierta, que la gente no deja de decir
       títulos porque pite un teléfono.
       (`src/lib/juegos/musica.ts`, `bandas.ts`, `bandas.json`)
-- [x] **¿Qué canción suena?** El mismo juego con otro repertorio: 655 canciones de
+- [x] **¿Qué canción suena?** El mismo juego con otro repertorio: 656 canciones de
       pop y rock, del rock and roll a hoy, un tercio en español y un tercio de rock
       duro, heavy y grunge, por `scripts/canciones.mjs`. Se puede acotar lo que suena,
       en tres grupos: por estilo —rock, heavy, pop, rap y reguetón—, por época —seis
@@ -498,10 +498,15 @@ rodado, saldrá solo durante la escapada, igual que el panel.
       Everything» venía sin previsualización en sus SIETE copias, así que el puntuador
       las descartaba todas y la canción se caía con un «sin candidato bueno» que era
       falso. Va fijada, y encima importa cuál, que hay cortes de 276, 274, 213 y 205
-      segundos. **Pendiente si molesta:** cuando al mejor candidato le falte
-      `previewUrl`, confirmarlo con `/lookup` antes de descartarlo, en vez de fijar a
-      mano. Y queda por mirar si algún descarte viejo —el «Creep», el «The Gambler»—
-      era en realidad esto. El script vuelve a leer de la ficha lo que se
+      segundos. Eso ya está arreglado: el puntuador no mira `previewUrl` y de la
+      previsualización se encarga `conSonido`, que cuando el candidato viene mudo lo
+      confirma con `/lookup` —el que no miente— y solo se rinde si también dice que no;
+      tres consultas de más por canción como mucho, y lo avisa por pantalla cuando pilla
+      al buscador mintiendo. Con eso se recuperó **«The Gambler»** de Kenny Rogers, que
+      llevaba descartado desde la primera tanda por esto mismo. El **«Creep»** no se
+      recupera y no es el mismo fallo: el «Pablo Honey» no existe en la tienda de
+      España, preguntado por el disco entero. Es un hueco del catálogo, y es el único
+      fallo que deja cada vuelta del script. El script vuelve a leer de la ficha lo que se
       escribe a mano —los alias y el idioma— al reutilizar lo ya resuelto; antes
       cambiar un alias no servía de nada sin rehacer las seiscientas contra la
       tienda. El remate del reloj —parar la música y
