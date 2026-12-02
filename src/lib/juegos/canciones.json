@@ -6496,5 +6496,55 @@
   "estilo": "rock",
   "esp": false,
   "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e7/82/4f/e7824f21-d5d0-ae63-0b07-519563fdeadc/mzaf_13766485059419477172.plus.aac.p.m4a"
+ },
+ {
+  "id": 585456808,
+  "titulo": "Take Me Home, Country Roads",
+  "alias": [],
+  "artista": "John Denver",
+  "anyo": 1971,
+  "estilo": "pop",
+  "esp": false,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/51/04/1c/51041cd5-7bdc-5c40-88e2-1a65def8cebc/mzaf_2213729167857205259.plus.aac.p.m4a"
+ },
+ {
+  "id": 79565507,
+  "titulo": "Fast Car",
+  "alias": [],
+  "artista": "Tracy Chapman",
+  "anyo": 1988,
+  "estilo": "pop",
+  "esp": false,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/6f/52/41/6f5241a2-3e98-3c1f-3cda-11f34da680aa/mzaf_3951335061988287211.plus.aac.p.m4a"
+ },
+ {
+  "id": 1455407164,
+  "titulo": "I Was Made for Lovin' You",
+  "alias": [],
+  "artista": "Kiss",
+  "anyo": 1979,
+  "estilo": "heavy",
+  "esp": false,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/12/12/4e/12124ebe-6244-80bb-392e-f001a9882022/mzaf_15143874005094715455.plus.aac.p.m4a"
+ },
+ {
+  "id": 1440653640,
+  "titulo": "One of Us",
+  "alias": [],
+  "artista": "Joan Osborne",
+  "anyo": 1995,
+  "estilo": "pop",
+  "esp": false,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ac/3b/c5/ac3bc514-915d-f4d0-5476-a807015c7d7b/mzaf_9222809185409694981.plus.aac.p.m4a"
+ },
+ {
+  "id": 1443532510,
+  "titulo": "Bandido",
+  "alias": [],
+  "artista": "Ana Bárbara",
+  "anyo": 2003,
+  "estilo": "pop",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e5/8c/fb/e58cfbf6-cfa2-65f5-31a3-38fad8e3a092/mzaf_13497780614318477303.plus.aac.p.m4a"
  }
 ]
