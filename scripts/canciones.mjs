@@ -941,13 +941,29 @@ function enEspanyol(ficha) {
   return ficha.esp ?? EN_ESPANOL.has(ficha.artista)
 }
 
+/**
+ * Si dos nombres de artista son el mismo, uno siendo parte del otro:
+ * «Loquillo» y «Loquillo y Los Trogloditas» sí, «Big Brother & The
+ * Holding Company & Janis Joplin» y «Janis Joplin» también.
+ *
+ * Va por PALABRAS ENTERAS y no por letras sueltas, que es como estaba y
+ * era un coladero con los nombres cortos: una ficha de «Ghost» daba por
+ * bueno a Ghostface Killah, una de «LP» a Alphaville y una de «Marea» a
+ * Mareamia. No llegó a colarse ninguna —comprobadas las 786 contra la
+ * tienda—, pero fue suerte, y dos canciones hubo que fijarlas a mano
+ * justo por esto.
+ */
+function mismoNombre(uno, otro) {
+  return ` ${uno} `.includes(` ${otro} `) || ` ${otro} `.includes(` ${uno} `)
+}
+
 function puntua(ficha, r) {
   const artista = limpia(ficha.artista)
   const suyo = limpia(r.artistName)
   const titulo = limpia(ficha.titulo)
   // «Hey Jude (Remastered 2015)» es Hey Jude: el paréntesis no cuenta.
   const pista = limpia((r.trackName ?? '').replace(/\s*[([][^)\]]*[)\]]\s*$/, ''))
-  const mismo = suyo.includes(artista) || artista.includes(suyo)
+  const mismo = mismoNombre(suyo, artista)
   // Dos cosas tienen que cuadrar, y ninguna es negociable:
   //
   //  · El título. El grupo y el año los cumplen todas las canciones del

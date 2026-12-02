@@ -537,6 +537,27 @@ rodado, saldrá solo durante la escapada, igual que el panel.
       y la escala de puntos por parámetro. 32 pruebas.
       (`src/lib/juegos/musica.ts`, `canciones.ts`, `canciones.json`,
       `components/juegos/JuegoDeMusica.tsx`)
+- [x] **Los dos repertorios se repasan contra la tienda**, que un catálogo cambia y
+      hasta ahora solo se notaba jugando, con el silencio en mitad de la ronda.
+      `scripts/revisa-canciones.mjs` ya estaba; le falta
+      `scripts/revisa-bandas.mjs`, que es nuevo: las 119 pelis no se habían mirado
+      nunca. Preguntan por los identificadores guardados en una sola petición y
+      cantan lo dudoso —otro autor, otro tema, un directo colado, la previsualización
+      caída—. Con `--todas`, la lista entera. En el repaso del 02/12/2026: **ninguna
+      URL caducada** de 73 probadas, **ninguna apuntando a otro artista**, ninguna
+      desaparecida del catálogo; 0 pelis dudosas y 24 canciones con el año de la
+      tienda torcido, que son reediciones y el año que se enseña es el de la ficha.
+      Y tres grabaciones están **en los dos juegos a la vez** y no es un fallo: el
+      «Unchained Melody» es canción y es Ghost, el «I Will Always Love You» es El
+      guardaespaldas y el «Happy» es Gru.
+- [x] **El filtro del artista va por palabras enteras.** Comparaba por letras, así
+      que una ficha de «Ghost» habría dado por bueno a Ghostface Killah, una de «LP»
+      a Alphaville y una de «Marea» a Mareamia. No llegó a colarse ninguna
+      —comprobadas las 786 contra la tienda—, pero dos canciones hubo que fijarlas a
+      mano justo por esto. Cambiado en los cuatro sitios, y comprobado antes de
+      tocar nada que ninguna de las 786 que ya estaban se cae con la regla nueva.
+      Al script de las pelis le faltaba además la confirmación de la
+      previsualización, la que recuperó «The Gambler».
 - [ ] **Más juegos.** El cajón está hecho para eso.
 - [ ] **Probándose con gente** desde el 02/12/2026, con un par de cuentas nuevas en el
       grupo. Lo que hay que mirar: si 30 segundos se hacen largos, si los botones se

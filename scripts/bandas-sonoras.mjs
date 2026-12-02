@@ -174,6 +174,18 @@ const limpia = (s) =>
 const VERSIONES = /symphony orchestra|tribute|cover|karaoke|various artists|orquesta|hit crew|studio band|ringtone|8-bit|lullaby|piano tribute|the london|academy of/i
 const BANDAS = /soundtrack|motion picture|banda sonora|original score|b\.s\.o|ost|cast recording|original television/i
 
+/**
+ * Si dos nombres de artista son el mismo, uno siendo parte del otro:
+ * «John Williams» y «John Williams & London Symphony Orchestra» sí.
+ *
+ * Por PALABRAS ENTERAS y no por letras sueltas. Lo mismo que en
+ * `canciones.mjs`, y por lo mismo: así escrito, un autor de nombre corto
+ * daría por bueno a cualquiera que lo llevara dentro.
+ */
+function mismoNombre(uno, otro) {
+  return ` ${uno} `.includes(` ${otro} `) || ` ${otro} `.includes(` ${uno} `)
+}
+
 function puntua(ficha, r) {
   const autor = limpia(ficha.busca ?? ficha.autor)
   const artista = limpia(r.artistName ?? '')
@@ -181,12 +193,14 @@ function puntua(ficha, r) {
   const tema = limpia(ficha.tema)
   const pista = limpia(r.trackName ?? '')
   let p = 0
-  if (artista.includes(autor) || autor.includes(artista)) p += 4
+  if (mismoNombre(artista, autor)) p += 4
   if (BANDAS.test(album)) p += 2
   if (pista === tema) p += 3
   else if (pista.includes(tema) || tema.includes(pista)) p += 1
-  if (VERSIONES.test(r.artistName ?? '') && !(artista.includes(autor) || autor.includes(artista))) p -= 5
-  if (!r.previewUrl) p -= 99
+  if (VERSIONES.test(r.artistName ?? '') && !mismoNombre(artista, autor)) p -= 5
+  // Aquí NO se mira `previewUrl`. El buscador de la tienda lo devuelve
+  // vacío en canciones que sí la tienen, y descartar por eso ya costó una
+  // canción en el otro repertorio. De eso se encarga `conSonido`.
   return p
 }
 
@@ -203,6 +217,40 @@ async function pide(url) {
   throw new Error(r.status === 403 || r.status === 429 ? `la tienda corta (${r.status})` : `HTTP ${r.status}`)
 }
 
+/**
+ * La primera de la lista que de verdad suena, con su previsualización
+ * puesta. Lo mismo que en `canciones.mjs`, y escrito dos veces a
+ * propósito: cada script de estos se vale por sí solo.
+ *
+ * El buscador miente en `previewUrl`: lo deja vacío en grabaciones que
+ * sí la tienen. Así que cuando al candidato le falta no se descarta: se
+ * le pregunta de frente con /lookup, que ese no miente. Tres consultas
+ * de más por ficha como mucho, que la tienda corta.
+ */
+async function conSonido(candidatos) {
+  const buenos = candidatos.filter(({ p }) => p >= 3)
+  let consultas = 0
+  let mentira = false
+  for (const { c, p } of buenos) {
+    if (c.previewUrl) return { elegido: c, puntos: p, mentira }
+    if (consultas >= 3) continue
+    consultas++
+    await new Promise((s) => setTimeout(s, 2500))
+    let datos
+    try {
+      datos = await pide(`https://itunes.apple.com/lookup?id=${c.trackId}&country=ES`)
+    } catch {
+      continue
+    }
+    const uno = (datos.results ?? [])[0]
+    if (uno?.previewUrl) {
+      mentira = true
+      return { elegido: { ...c, previewUrl: uno.previewUrl }, puntos: p, mentira }
+    }
+  }
+  return { mentira }
+}
+
 async function resuelve(ficha) {
   const term = encodeURIComponent(`${ficha.tema} ${ficha.busca ?? ficha.autor}`)
   const url = `https://itunes.apple.com/search?term=${term}&media=music&entity=song&limit=12&country=ES`
@@ -217,7 +265,9 @@ async function resuelve(ficha) {
     .sort((a, b) => b.p - a.p)
   const mejor = candidatos[0]
   if (!mejor || mejor.p < 3) return { ficha, fallo: 'sin candidato bueno', candidatos: candidatos.slice(0, 3) }
-  return { ficha, elegido: mejor.c, puntos: mejor.p }
+  const suena = await conSonido(candidatos)
+  if (!suena.elegido) return { ficha, fallo: 'todas mudas en la tienda', candidatos: candidatos.slice(0, 3) }
+  return { ficha, elegido: suena.elegido, puntos: suena.puntos, mentira: suena.mentira }
 }
 
 // Lo que ya estaba resuelto de una vuelta anterior.

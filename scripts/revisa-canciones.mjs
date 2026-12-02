@@ -30,6 +30,12 @@ const limpia = (t) =>
     .replace(/\s+/g, ' ')
     .trim()
 
+// Por palabras enteras, igual que en los scripts que resuelven: un nombre
+// corto no puede darse por bueno dentro de otro («Ghost» dentro de
+// «Ghostface Killah»). Si el filtro de allí es estricto y el de aquí no, el
+// repaso no vería precisamente lo que el otro podría colar.
+const mismoNombre = (uno, otro) => ` ${uno} `.includes(` ${otro} `) || ` ${otro} `.includes(` ${uno} `)
+
 const RARAS = /\blive\b|en vivo|en directo|\(vivo\)|en concierto|\bel concierto\b|remix|club mix|extended|\bdemo\b|acoustic|unplugged|karaoke|tribute|parod|instrumental|re-?recorded/i
 
 const tienda = new Map()
@@ -56,7 +62,7 @@ for (const c of canciones) {
     const mio = limpia(c.artista)
     const pista = limpia((t.trackName ?? '').replace(/\s*[([][^)\]]*[)\]]\s*$/, ''))
     const titulo = limpia(c.titulo)
-    if (!(suyo.includes(mio) || mio.includes(suyo))) avisos.push(`otro grupo: ${t.artistName}`)
+    if (!mismoNombre(suyo, mio)) avisos.push(`otro grupo: ${t.artistName}`)
     if (!(pista === titulo || pista.includes(titulo) || titulo.includes(pista))) avisos.push(`otro título: ${t.trackName}`)
     // Solo lo que va entre paréntesis y el nombre del disco: en el
     // título a secas, «Live Forever» no es un directo.
