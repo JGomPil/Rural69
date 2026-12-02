@@ -298,8 +298,11 @@ protocolo de DevTools, con emulación de móvil (390 × 844) en los dos temas.
 - [x] Crear el repositorio en GitHub, añadir los dos secretos y activar Pages
       (cada push despliega y termina en verde)
 - [x] Crear tu cuenta de administrador
-- [ ] Invitar al resto del grupo y darles de alta en *Ajustes*: las 5 parejas, la persona
-      sin pareja y los 4 niños
+- [ ] Invitar al resto del grupo y darles de alta en *Ajustes*. **Los niños no, nunca**:
+      los gestionan sus padres con sus correos, y en la aplicación son ficha del grupo
+      familiar —foto y factor de consumo para la compra—, no cuenta. Y con **un adulto
+      por unidad familiar** basta para gestionarlo todo: el que entra contesta y
+      gestiona por su casa (Javi, 02/12/2026)
 - [x] Comprobar *Site URL* y *Redirect URLs* en Supabase. El 17/11/2026 estaba en
       `http://localhost:3000`: toda invitación habría apuntado a una página inexistente
       en el ordenador del invitado. Corregido y probado de punta a punta
@@ -410,10 +413,10 @@ rodado, saldrá solo durante la escapada, igual que el panel.
       final ya no es un pitido, son tres repiques que se oyen desde la cocina, y suenan en
       todos los móviles. La cuenta atrás viaja como instante y cada pantalla corrige el
       desfase de su reloj. (`supabase/22_juegos.sql`, `src/lib/juegos/sincronia.ts`)
-- [ ] **Que salga solo estando allí.** Enganchar la sección a `momentoDe() ===
-      'durante'` y esconder el enlace del menú el resto del año.
-- [ ] **El marcador de la casa.** Guardar quién ganó cada partida para picarse
-      entre escapadas. Necesita tabla y SQL.
+- [x] ~~**Que salga solo estando allí.**~~ **Descartado** (Javi, 02/12/2026): los
+      juegos se quedan accesibles todo el año, no solo durante la escapada.
+- [x] ~~**El marcador de la casa.**~~ **Descartado** (Javi, 02/12/2026): no se quiere
+      guardar quién ganó cada partida.
 - [x] **¿Quién soy?** Una carta por cabeza, cada uno con su móvil: ves las de los demás y
       la tuya tapada, una pregunta por turno, y para acertar hay que escribir el nombre.
       Acaba cuando alguien acierta, y ahí se pregunta si se sigue hasta que acierten todos.
@@ -531,9 +534,9 @@ rodado, saldrá solo durante la escapada, igual que el panel.
       (`src/lib/juegos/musica.ts`, `canciones.ts`, `canciones.json`,
       `components/juegos/JuegoDeMusica.tsx`)
 - [ ] **Más juegos.** El cajón está hecho para eso.
-- [ ] **Pendiente de probar con gente.** Si 30 segundos se hacen largos, si los
-      botones se entienden a voces y si la lista de 179 palabras aguanta una
-      noche entera.
+- [ ] **Probándose con gente** desde el 02/12/2026, con un par de cuentas nuevas en el
+      grupo. Lo que hay que mirar: si 30 segundos se hacen largos, si los botones se
+      entienden a voces y si la lista de 179 palabras aguanta una noche entera.
 
 ### Pendiente a mano (lo que no puedo hacer yo)
 
