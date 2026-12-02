@@ -93,8 +93,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return crudo ? mensajeError(crudo) : null
   })
 
+  // El espejo de `sesionGuardada` para el vigilante de sesión, que se
+  // suscribe una sola vez y vería siempre el valor del primer render.
+  //
+  // Se escribe en un efecto y no durante el render: escribir un `ref`
+  // mientras se pinta vale casi siempre, pero si React descarta ese render
+  // —y descarta renders— el espejo se queda con un valor que nunca llegó a
+  // ser verdad. Aquí ese valor decide si se borra el perfil guardado o no,
+  // o sea si al del monte sin cobertura se le echa a la calle. El efecto
+  // corre justo después de pintar y antes de que pueda llegar ningún aviso
+  // de Supabase, así que el vigilante lo sigue viendo al día.
   const sesionGuardadaRef = useRef(false)
-  sesionGuardadaRef.current = sesionGuardada
+  useEffect(() => {
+    sesionGuardadaRef.current = sesionGuardada
+  }, [sesionGuardada])
 
   const cargaPerfil = useCallback(async (userId: string, emailSesion?: string | null) => {
     const { data, error } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle()

@@ -558,6 +558,15 @@ rodado, saldrá solo durante la escapada, igual que el panel.
       tocar nada que ninguna de las 786 que ya estaban se cae con la regla nueva.
       Al script de las pelis le faltaba además la confirmación de la
       previsualización, la que recuperó «The Gambler».
+- [x] **Dos arreglos de los que no se ven.** El PDF de la compra ya no se pregunta
+      qué es un emoji —una lista de rangos siempre se queda corta: se tragaba el ⌚ y
+      el ⏰, y dejaba sueltos los invisibles que unen un 👨‍👩‍👧— sino lo único que
+      importa: si la fuente sabe pintarlo. Lo que no quepa se va, y si era un espacio
+      deja un espacio (`src/lib/pdf.ts`, 6 pruebas). Y `useAuth` escribía su espejo de
+      `sesionGuardada` durante el render: si React descarta ese render, el espejo se
+      queda con un valor que nunca fue verdad, y ese valor decide si se borra el
+      perfil guardado —o sea, si al del monte sin cobertura se le echa a la calle—.
+      Ahora se escribe en un efecto.
 - [ ] **Más juegos.** El cajón está hecho para eso.
 - [ ] **Probándose con gente** desde el 02/12/2026, con un par de cuentas nuevas en el
       grupo. Lo que hay que mirar: si 30 segundos se hacen largos, si los botones se

@@ -1,14 +1,41 @@
 import { cantidad } from './formato'
 
 /**
+ * Los veintisiete caracteres que WinAnsi tiene fuera del latín-1 de toda la
+ * vida, en el hueco 0x80-0x9F: el euro, las comillas tipográficas, la raya y
+ * compañía. Son los que se escapan de la regla «del espacio a la ÿ».
+ */
+const WINANSI_SUELTOS = new Set([
+  0x20ac, 0x201a, 0x0192, 0x201e, 0x2026, 0x2020, 0x2021, 0x02c6, 0x2030, 0x0160, 0x2039, 0x0152,
+  0x017d, 0x2018, 0x2019, 0x201c, 0x201d, 0x2022, 0x2013, 0x2014, 0x02dc, 0x2122, 0x0161, 0x203a,
+  0x0153, 0x017e, 0x0178,
+])
+
+const cabeEnWinAnsi = (c: number) =>
+  (c >= 0x20 && c <= 0x7e) || (c >= 0xa0 && c <= 0xff) || WINANSI_SUELTOS.has(c)
+
+/**
  * Las fuentes que trae jsPDF de serie solo entienden WinAnsi: las tildes y la
  * eñe van bien, pero un emoji sale convertido en garabatos («Ø<ß») y además
  * descoloca el texto que venga detrás. Como incrustar una fuente completa son
  * cientos de kilobytes por un adorno, se quitan y en paz.
+ *
+ * Esto se hacía con una lista de rangos de emoji, y una lista siempre se queda
+ * corta: se tragaba el ⌚ y el ⏰, que están fuera de los rangos que había, y
+ * dejaba sueltos los invisibles que unen un emoji compuesto —el 👨‍👩‍👧 son tres
+ * personas y dos juntadores— y el del cuadradito de los teclados (1️⃣), que
+ * ahora se queda en un 1 a secas, que es lo que se quiere. Así que ya
+ * no se pregunta qué es un emoji, que es una pelea sin final, sino lo único
+ * que de verdad importa: si la fuente sabe pintarlo. Lo que no quepa se va, y
+ * si era un espacio deja un espacio, para no pegar dos palabras.
  */
-function soloLatin1(texto: string): string {
-  return texto
-    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B00}-\u{2BFF}\u{1F1E6}-\u{1F1FF}]/gu, '')
+export function soloLatin1(texto: string): string {
+  return [...texto]
+    .map((letra) => {
+      if (cabeEnWinAnsi(letra.codePointAt(0) ?? 0)) return letra
+      return /\s/.test(letra) ? ' ' : ''
+    })
+    .join('')
     .replace(/\s{2,}/g, ' ')
     .trim()
 }
