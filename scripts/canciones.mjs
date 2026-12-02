@@ -783,6 +783,18 @@ const CANCIONES = [
   // poniéndole el disco: está en la tienda, pero solo aparece mirando el
   // disco entero con /lookup, que es de donde sale este número.
   { id: 1731060242, titulo: 'El jefe', artista: 'Shakira & Fuerza Regida', anyo: 2023, esp: true },
+  // --- Cuarta tanda de la casa ---------------------------------------
+  // De once pedidas ya estaban nueve, y hasta de sobra: del AC/DC había
+  // seis y de los Zeppelin cinco. Entran dos, y las dos a pelo:
+  //
+  //   · La de Ghost porque las otras copias de la tienda son la «slowed
+  //     + reverb» y dos directos, y porque «Ghost» es nombre corto: el
+  //     filtro del artista lo da por bueno dentro de «Ghostface Killah».
+  //   · La de Måneskin porque el buscador no devuelve la suya —solo
+  //     versiones de otros, incluida una de Operación Triunfo—. Está en
+  //     la tienda: sale mirando su catálogo entero.
+  { id: 1767041431, titulo: 'Mary on a Cross', artista: 'Ghost', anyo: 2019 },
+  { id: 1556035502, titulo: 'I Wanna Be Your Slave', artista: 'Måneskin', anyo: 2021 },
 ]
 
 /** Quita acentos, signos y mayúsculas: se compara lo que suena. */
@@ -839,7 +851,7 @@ const ESTILOS = {
 // Extremoduro en pop y en rock, Scorpions en tres sitios. Para elegir
 // «pon rock» en el salón eso no sirve, así que el estilo lo manda el
 // grupo. Estas cuatro listas pesan más que el género de la tienda.
-const DE_HEAVY = new Set(['AC/DC', 'Aerosmith', 'Alice Cooper', 'Alice In Chains', 'Audioslave', 'Barón Rojo', 'Black Sabbath', 'Blue Öyster Cult', 'Bon Jovi', 'Deep Purple', 'Def Leppard', 'Dio', 'Europe', 'Evanescence', 'Extreme', 'Guns N\' Roses', 'Heart', 'Iron Maiden', 'Judas Priest', 'Korn', 'Led Zeppelin', 'Linkin Park', 'Los Suaves', 'Medina Azahara', 'Metallica', 'Motörhead', 'Mägo de Oz', 'Mötley Crüe', 'Obús', 'Ozzy Osbourne', 'Papa Roach', 'Rammstein', 'Rata Blanca', 'Scorpions', 'Skid Row', 'System of a Down', 'The Darkness', 'Thin Lizzy', 'Twisted Sister', 'Van Halen', 'Whitesnake', 'Ñu'])
+const DE_HEAVY = new Set(['AC/DC', 'Aerosmith', 'Alice Cooper', 'Alice In Chains', 'Audioslave', 'Barón Rojo', 'Black Sabbath', 'Blue Öyster Cult', 'Bon Jovi', 'Deep Purple', 'Def Leppard', 'Dio', 'Europe', 'Evanescence', 'Extreme', 'Ghost', 'Guns N\' Roses', 'Heart', 'Iron Maiden', 'Judas Priest', 'Korn', 'Led Zeppelin', 'Linkin Park', 'Los Suaves', 'Medina Azahara', 'Metallica', 'Motörhead', 'Mägo de Oz', 'Mötley Crüe', 'Obús', 'Ozzy Osbourne', 'Papa Roach', 'Rammstein', 'Rata Blanca', 'Scorpions', 'Skid Row', 'System of a Down', 'The Darkness', 'Thin Lizzy', 'Twisted Sister', 'Van Halen', 'Whitesnake', 'Ñu'])
 const DE_ROCK = new Set(['091', 'Arctic Monkeys', 'Bryan Adams', 'Chuck Berry', 'Lou Reed', 'Pixies', 'The Cure', 'The Doors', 'The Police', 'The Rolling Stones', 'Eagles', 'M Clan', 'Queen', 'Queen & David Bowie', 'Radiohead', 'U2', 'Blondie', 'Bob Dylan', 'David Bowie', 'Dire Straits', 'Elvis Presley', 'Gorillaz', 'Simon & Garfunkel', 'The Beach Boys', 'The Who', 'Asfalto', 'Barricada', 'Beck', 'Blur', 'Burning', 'Celtas Cortos', 'Danza Invisible', 'Dover', 'Duncan Dhu', 'El Último de la Fila', 'Extremoduro', 'Fito y Fitipaldis', 'Foo Fighters', 'Franz Ferdinand', 'Gabinete Caligari', 'Green Day', 'Héroes del Silencio', 'Ilegales', 'Jeff Buckley', 'Leño', 'Los Fabulosos Cadillacs', 'Los Enanitos Verdes', 'Los Planetas', 'Los Rodríguez', 'Los Ronaldos', 'Los Secretos', 'Los Toreros Muertos', 'Mojinos Escozios', 'Loquillo y Trogloditas', 'Loquillo y Los Trogloditas', 'Love of Lesbian', 'Marea', 'Muse', 'Måneskin', 'Nacha Pop', 'Nirvana', 'Oasis', 'Pearl Jam', 'Pereza', 'Platero y Tú', 'Queens of the Stone Age', 'Radio Futura', 'Red Hot Chili Peppers', 'Rosendo', 'Seguridad Social', 'Siniestro Total', 'Ska-P', 'Soda Stereo', 'Soundgarden', 'Stereophonics', 'Stone Temple Pilots', 'Tequila', 'The Cranberries', 'The Offspring', 'The Smashing Pumpkins', 'The Verve', 'Triana', 'Vetusta Morla'])
 const DE_POP = new Set(['Billie Eilish', 'Hombres G', 'Jarabe de Palo', 'Joaquín Sabina', 'Billy Joel', 'Bob Marley & The Wailers', 'Chambao', 'El Canto del Loco', 'Estopa', 'Imagine Dragons', 'La Oreja de Van Gogh', 'Las Grecas', 'Lorde', 'Macaco', 'Maná', 'Robbie Williams', 'Rosana', 'Tones and I'])
 const DE_URBANO = new Set(['2Pac', '50 Cent', 'Bad Bunny', 'Beastie Boys', 'Bizarrap', 'C. Tangana', 'Coolio', 'Daddy Yankee', 'Don Omar', 'Eminem', 'Flo Rida', 'House of Pain', 'J Balvin', 'JAY-Z', 'Karol G', 'Lil Nas X', 'Maluma', 'OutKast', 'Quevedo', 'Rosalía', 'The Sugarhill Gang', 'Wiz Khalifa'])

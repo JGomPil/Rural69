@@ -435,7 +435,7 @@ rodado, saldrá solo durante la escapada, igual que el panel.
       cero para la música y la ronda sigue abierta, que la gente no deja de decir
       títulos porque pite un teléfono.
       (`src/lib/juegos/musica.ts`, `bandas.ts`, `bandas.json`)
-- [x] **¿Qué canción suena?** El mismo juego con otro repertorio: 644 canciones de
+- [x] **¿Qué canción suena?** El mismo juego con otro repertorio: 646 canciones de
       pop y rock, del rock and roll a hoy, un tercio en español y un tercio de rock
       duro, heavy y grunge, por `scripts/canciones.mjs`. Se puede acotar lo que suena,
       en tres grupos: por estilo —rock, heavy, pop, rap y reguetón—, por época —seis
@@ -481,7 +481,13 @@ rodado, saldrá solo durante la escapada, igual que el panel.
       las cuatro que entraron dos van por identificador: el «Wellerman» porque por
       título gana el dúo con Santiano y no la del sea shanty de medio mundo, y el «El
       jefe» de Shakira porque el buscador no la devuelve de ninguna manera —está en la
-      tienda, pero solo aparece mirando el disco entero—. El script vuelve a leer de la ficha lo que se
+      tienda, pero solo aparece mirando el disco entero—. En la cuarta, de once pedidas
+      ya estaban nueve y entraron dos, otra vez por identificador: la de Ghost porque
+      lo demás son la «slowed + reverb» y directos —y porque «Ghost» es nombre corto y
+      el filtro del artista lo da por bueno dentro de «Ghostface Killah»—, y la de
+      Måneskin porque el buscador solo devuelve versiones de otros. Ya van tres veces
+      que el disco entero tiene lo que el buscador niega: cuando una canción famosa no
+      aparezca, mirar el catálogo del artista o el disco ANTES de darla por imposible. El script vuelve a leer de la ficha lo que se
       escribe a mano —los alias y el idioma— al reutilizar lo ya resuelto; antes
       cambiar un alias no servía de nada sin rehacer las seiscientas contra la
       tienda. El remate del reloj —parar la música y
