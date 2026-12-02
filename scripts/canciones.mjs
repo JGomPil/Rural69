@@ -829,6 +829,39 @@ const CANCIONES = [
   // igual cuál, que hay cortes distintos: 276 s en su disco, 205 s en un
   // recopilatorio y una «Single Version» de 213 s. Esta es la del disco.
   { id: 1431053623, titulo: "You're the First, the Last, My Everything", artista: 'Barry White', anyo: 1974 },
+  // --- Séptima tanda de la casa --------------------------------------
+  // De quince pedidas ya estaban tres. Entran once y se queda fuera una,
+  // el «Halo» de LP: en la tienda de España no hay más que un directo de
+  // siete minutos y medio, y en su disco de estudio esa canción no está.
+  { titulo: 'My Immortal', artista: 'Evanescence', anyo: 2003 },
+  { titulo: 'Love Is All Around', artista: 'Wet Wet Wet', anyo: 1994 },
+  { titulo: 'Man! I Feel Like a Woman!', artista: 'Shania Twain', anyo: 1997 },
+  { titulo: 'Someone You Loved', artista: 'Lewis Capaldi', anyo: 2018 },
+  { titulo: 'Human', artista: "Rag'n'Bone Man", anyo: 2016 },
+  { titulo: 'Anxiety', artista: 'Doechii', anyo: 2025 },
+  // En galego, así que NO lleva `esp`: el montón de «solo en español» es
+  // para que la mesa pueda cantar, y el gallego es otro idioma.
+  { titulo: 'Terra', artista: 'Tanxugueiras', anyo: 2021 },
+  // Javi la pidió como de «El matador», y en la tienda hay un artista
+  // así con esta canción... pero es un RAPERO FRANCÉS: su catálogo es
+  // rap en francés y la copla le cuelga de un recopilatorio de folklore
+  // mal etiquetado. De los que la tienen de verdad va El Fary, que es la
+  // voz con la que suena en España; también están Manolo Escobar, Lola
+  // Flores y Los Centellas.
+  { titulo: 'La luna y el toro', artista: 'El Fary', anyo: 1984 },
+  // El año es el que da la tienda en sus tres copias buenas.
+  { titulo: 'Rata de dos patas', artista: 'Paquita la del Barrio', anyo: 2004 },
+  // Esta por identificador y por dos cosas. Una: cuatro copias empatan a
+  // puntos y no son el mismo corte —254 s en el Cheap Thrills y 267 en un
+  // recopilatorio—, así que va la del disco. Y dos: el disco lo firman
+  // «Big Brother & The Holding Company & Janis Joplin», pero en el salón
+  // esto es de Janis Joplin y así se remata.
+  { id: 203774057, titulo: 'Piece of My Heart', artista: 'Janis Joplin', anyo: 1968 },
+  // Y esta porque «LP» son dos letras: el filtro del artista compara por
+  // inclusión y cualquier grupo que lleve «lp» dentro —Alphaville— se le
+  // cuela. Además la tienda fecha el disco en 2009, y la canción es del
+  // 2016: lo delata su propia «10th Anniversary Edition».
+  { id: 1710227532, titulo: 'Lost on You', artista: 'LP', anyo: 2016 },
 ]
 
 /** Quita acentos, signos y mayúsculas: se compara lo que suena. */
@@ -887,7 +920,7 @@ const ESTILOS = {
 // grupo. Estas cuatro listas pesan más que el género de la tienda.
 const DE_HEAVY = new Set(['AC/DC', 'Aerosmith', 'Alice Cooper', 'Alice In Chains', 'Audioslave', 'Barón Rojo', 'Black Sabbath', 'Blue Öyster Cult', 'Bon Jovi', 'Deep Purple', 'Def Leppard', 'Dio', 'Europe', 'Evanescence', 'Extreme', 'Ghost', 'Guns N\' Roses', 'Heart', 'Iron Maiden', 'Judas Priest', 'Kiss', 'Korn', 'Led Zeppelin', 'Linkin Park', 'Los Suaves', 'Medina Azahara', 'Metallica', 'Motörhead', 'Mägo de Oz', 'Mötley Crüe', 'Obús', 'Ozzy Osbourne', 'Papa Roach', 'Rammstein', 'Rata Blanca', 'Scorpions', 'Skid Row', 'System of a Down', 'The Darkness', 'Thin Lizzy', 'Twisted Sister', 'Van Halen', 'Whitesnake', 'Ñu'])
 const DE_ROCK = new Set(['091', 'Arctic Monkeys', 'Bryan Adams', 'Chuck Berry', 'Lou Reed', 'Pixies', 'The Cure', 'The Doors', 'The Police', 'The Rolling Stones', 'Eagles', 'M Clan', 'Queen', 'Queen & David Bowie', 'Radiohead', 'U2', 'Blondie', 'Bob Dylan', 'David Bowie', 'Dire Straits', 'Elvis Presley', 'Gorillaz', 'Simon & Garfunkel', 'The Beach Boys', 'The Who', 'Asfalto', 'Barricada', 'Beck', 'Blur', 'Burning', 'Celtas Cortos', 'Danza Invisible', 'Dover', 'Duncan Dhu', 'El Último de la Fila', 'Extremoduro', 'Fito y Fitipaldis', 'Foo Fighters', 'Franz Ferdinand', 'Gabinete Caligari', 'Green Day', 'Héroes del Silencio', 'Ilegales', 'Jeff Buckley', 'Leño', 'Los Fabulosos Cadillacs', 'Los Enanitos Verdes', 'Los Planetas', 'Los Rodríguez', 'Los Ronaldos', 'Los Secretos', 'Los Toreros Muertos', 'Mojinos Escozios', 'Loquillo y Trogloditas', 'Loquillo y Los Trogloditas', 'Love of Lesbian', 'Marea', 'Muse', 'Måneskin', 'Nacha Pop', 'Nirvana', 'Oasis', 'Pearl Jam', 'Pereza', 'Platero y Tú', 'Queens of the Stone Age', 'Radio Futura', 'Red Hot Chili Peppers', 'Rosendo', 'Seguridad Social', 'Siniestro Total', 'Ska-P', 'Soda Stereo', 'Soundgarden', 'Stereophonics', 'Stone Temple Pilots', 'Tequila', 'The Cranberries', 'The Offspring', 'The Smashing Pumpkins', 'The Verve', 'Triana', 'Vetusta Morla'])
-const DE_POP = new Set(['Billie Eilish', 'Hombres G', 'Jarabe de Palo', 'Joan Osborne', 'Joaquín Sabina', 'Billy Joel', 'Bob Marley & The Wailers', 'Chambao', 'El Canto del Loco', 'Estopa', 'Imagine Dragons', 'La Oreja de Van Gogh', 'Las Grecas', 'Lorde', 'Macaco', 'Maná', 'Robbie Williams', 'Rosana', 'Tones and I'])
+const DE_POP = new Set(['Billie Eilish', 'Hombres G', 'Jarabe de Palo', 'Joan Osborne', 'Joaquín Sabina', 'Billy Joel', 'Bob Marley & The Wailers', 'Chambao', 'El Canto del Loco', 'Estopa', 'Imagine Dragons', 'La Oreja de Van Gogh', 'Las Grecas', 'Lewis Capaldi', 'Lorde', 'Macaco', 'Maná', "Rag'n'Bone Man", 'Robbie Williams', 'Rosana', 'Tones and I'])
 const DE_URBANO = new Set(['2Pac', '50 Cent', 'Bad Bunny', 'Beastie Boys', 'Bizarrap', 'C. Tangana', 'Coolio', 'Daddy Yankee', 'Don Omar', 'Eminem', 'Flo Rida', 'House of Pain', 'J Balvin', 'JAY-Z', 'Karol G', 'Lil Nas X', 'Maluma', 'OutKast', 'Quevedo', 'Rosalía', 'The Sugarhill Gang', 'Wiz Khalifa'])
 
 /** Lo que no está en ninguna lista es pop: pop, dance, soul, baladas, latino. */
@@ -902,7 +935,7 @@ function estiloDe(ficha, genero) {
 
 // Quién canta en español. Es por grupo porque casi siempre lo es, y la
 // ficha lleva `esp` cuando no: Shakira canta en los dos idiomas.
-const EN_ESPANOL = new Set(['091', 'Alaska y Dinarama', 'Alaska y los Pegamoides', 'Buena Vista Social Club', 'Diego Torres', 'Juan Luis Guerra', 'Azúcar Moreno', 'Fórmula V', 'Georgie Dann', 'Gipsy Kings', 'Isabel Pantoja', 'José Luis Perales', 'Juan y Junior', 'Los Chunguitos', 'Los Módulos', 'Los Payos', 'Los Pekenikes', 'Los Sirex', 'Luis Aguilé', 'M Clan', 'Mari Trini', 'Marisol', 'Miguel Gallardo', 'Pablo Abraira', 'Peret', 'Rocío Dúrcal', 'Sergio Dalma', 'Alejandro Sanz', 'Aitana & Ana Guerra', 'Amaral', 'Andrés Calamaro', 'Antonio Flores', 'Antonio Vega', 'Asfalto', 'Bad Bunny', 'Barón Rojo', 'Barricada', 'Bebe', 'Bizarrap', 'Burning', 'C. Tangana', 'Camilo Sesto', 'CantaJuego', 'Carlos Vives & Shakira', 'Cecilia', 'Celtas Cortos', 'Chambao', 'Chayanne', 'Daddy Yankee', 'Danza Invisible', 'Don Omar', 'Duncan Dhu', 'Dúo Dinámico', 'El Canto del Loco', 'El Último de la Fila', 'Ella Baila Sola', 'Enrique Iglesias', 'Estopa', 'Extremoduro', 'Fito y Fitipaldis', 'Gabinete Caligari', 'Golpes Bajos', 'Héroes del Silencio', 'Hombres G', 'Ilegales', 'J Balvin', 'Jarabe de Palo', 'Jarcha', 'Jeanette', 'Joan Manuel Serrat', 'Joaquín Sabina', 'Juanes', 'Julio Iglesias', 'Karina', 'Karol G', 'La Oreja de Van Gogh', 'La Unión', 'Las Grecas', 'Las Ketchup', 'Leño', 'Los Brincos', 'Los Chichos', 'Los Diablos', 'Los Enanitos Verdes', 'Los Fabulosos Cadillacs', 'Los Planetas', 'Los Rodríguez', 'Los Ronaldos', 'Los Secretos', 'Los Suaves', 'Los Toreros Muertos', 'Los del Río', 'Loquillo y Trogloditas', 'Loquillo y Los Trogloditas', 'Love of Lesbian', 'Luis Eduardo Aute', 'Luis Fonsi', 'Luz Casal', 'Macaco', 'Maluma', 'Manolo Escobar', 'Marc Anthony', 'Marea', 'Massiel', 'Maná', 'Mecano', 'Medina Azahara', 'Melendi', 'Miguel Ríos', 'Mocedades', 'Mojinos Escozios', 'Morat', 'Mägo de Oz', 'Nacha Pop', 'Nena Daconte', 'Nino Bravo', 'Nosoträsh', 'Obús', 'Olé Olé', 'Pablo Alborán', 'Paco de Lucía', 'Pereza', 'Platero y Tú', 'Quevedo', 'Radio Futura', 'Raphael', 'Rata Blanca', 'Rocío Jurado', 'Romeo Santos', 'Rosalía', 'Rosana', 'Rosendo', 'Rozalén', 'Seguridad Social', 'Siniestro Total', 'Ska-P', 'Soda Stereo', 'Tequila', 'Triana', 'Tuna Universitaria Compostelana', 'Vetusta Morla', 'Víctor Manuel', 'Zapato Veloz', 'Ñu'])
+const EN_ESPANOL = new Set(['091', 'Alaska y Dinarama', 'Alaska y los Pegamoides', 'Buena Vista Social Club', 'Diego Torres', 'Juan Luis Guerra', 'Azúcar Moreno', 'Fórmula V', 'Georgie Dann', 'Gipsy Kings', 'Isabel Pantoja', 'José Luis Perales', 'Juan y Junior', 'Los Chunguitos', 'Los Módulos', 'Los Payos', 'Los Pekenikes', 'Los Sirex', 'Luis Aguilé', 'M Clan', 'Mari Trini', 'Marisol', 'Miguel Gallardo', 'Pablo Abraira', 'Peret', 'Rocío Dúrcal', 'Sergio Dalma', 'Alejandro Sanz', 'Aitana & Ana Guerra', 'Amaral', 'Andrés Calamaro', 'Antonio Flores', 'Antonio Vega', 'Asfalto', 'Bad Bunny', 'Barón Rojo', 'Barricada', 'Bebe', 'Bizarrap', 'Burning', 'C. Tangana', 'Camilo Sesto', 'CantaJuego', 'Carlos Vives & Shakira', 'Cecilia', 'Celtas Cortos', 'Chambao', 'Chayanne', 'Daddy Yankee', 'Danza Invisible', 'Don Omar', 'Duncan Dhu', 'Dúo Dinámico', 'El Canto del Loco', 'El Fary', 'El Último de la Fila', 'Ella Baila Sola', 'Enrique Iglesias', 'Estopa', 'Extremoduro', 'Fito y Fitipaldis', 'Gabinete Caligari', 'Golpes Bajos', 'Héroes del Silencio', 'Hombres G', 'Ilegales', 'J Balvin', 'Jarabe de Palo', 'Jarcha', 'Jeanette', 'Joan Manuel Serrat', 'Joaquín Sabina', 'Juanes', 'Julio Iglesias', 'Karina', 'Karol G', 'La Oreja de Van Gogh', 'La Unión', 'Las Grecas', 'Las Ketchup', 'Leño', 'Los Brincos', 'Los Chichos', 'Los Diablos', 'Los Enanitos Verdes', 'Los Fabulosos Cadillacs', 'Los Planetas', 'Los Rodríguez', 'Los Ronaldos', 'Los Secretos', 'Los Suaves', 'Los Toreros Muertos', 'Los del Río', 'Loquillo y Trogloditas', 'Loquillo y Los Trogloditas', 'Love of Lesbian', 'Luis Eduardo Aute', 'Luis Fonsi', 'Luz Casal', 'Macaco', 'Maluma', 'Manolo Escobar', 'Marc Anthony', 'Marea', 'Massiel', 'Maná', 'Mecano', 'Medina Azahara', 'Melendi', 'Miguel Ríos', 'Mocedades', 'Mojinos Escozios', 'Morat', 'Mägo de Oz', 'Nacha Pop', 'Nena Daconte', 'Nino Bravo', 'Nosoträsh', 'Obús', 'Olé Olé', 'Pablo Alborán', 'Paco de Lucía', 'Paquita la del Barrio', 'Pereza', 'Platero y Tú', 'Quevedo', 'Radio Futura', 'Raphael', 'Rata Blanca', 'Rocío Jurado', 'Romeo Santos', 'Rosalía', 'Rosana', 'Rosendo', 'Rozalén', 'Seguridad Social', 'Siniestro Total', 'Ska-P', 'Soda Stereo', 'Tequila', 'Triana', 'Tuna Universitaria Compostelana', 'Vetusta Morla', 'Víctor Manuel', 'Zapato Veloz', 'Ñu'])
 
 function enEspanyol(ficha) {
   return ficha.esp ?? EN_ESPANOL.has(ficha.artista)

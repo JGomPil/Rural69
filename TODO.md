@@ -435,7 +435,7 @@ rodado, saldrá solo durante la escapada, igual que el panel.
       cero para la música y la ronda sigue abierta, que la gente no deja de decir
       títulos porque pite un teléfono.
       (`src/lib/juegos/musica.ts`, `bandas.ts`, `bandas.json`)
-- [x] **¿Qué canción suena?** El mismo juego con otro repertorio: 656 canciones de
+- [x] **¿Qué canción suena?** El mismo juego con otro repertorio: 667 canciones de
       pop y rock, del rock and roll a hoy, un tercio en español y un tercio de rock
       duro, heavy y grunge, por `scripts/canciones.mjs`. Se puede acotar lo que suena,
       en tres grupos: por estilo —rock, heavy, pop, rap y reguetón—, por época —seis
@@ -506,7 +506,15 @@ rodado, saldrá solo durante la escapada, igual que el panel.
       llevaba descartado desde la primera tanda por esto mismo. El **«Creep»** no se
       recupera y no es el mismo fallo: el «Pablo Honey» no existe en la tienda de
       España, preguntado por el disco entero. Es un hueco del catálogo, y es el único
-      fallo que deja cada vuelta del script. El script vuelve a leer de la ficha lo que se
+      fallo que deja cada vuelta del script.
+      En la séptima, de quince pedidas ya estaban tres y entraron once. La que falta es
+      el **«Halo» de LP**: en la tienda de España no hay más que un directo de siete
+      minutos y medio, y en su disco de estudio esa canción no está. Dos trampas de esa
+      tanda que conviene recordar: pidió «La luna y el toro» como de «El matador», y en
+      la tienda hay un artista así con esa canción **pero es un rapero francés** —la
+      copla le cuelga de un recopilatorio mal etiquetado—, así que va la de El Fary. Y
+      el «Terra» de Tanxugueiras va **sin** `esp`, que está en galego y el montón de
+      «solo en español» es para que la mesa pueda cantar. El script vuelve a leer de la ficha lo que se
       escribe a mano —los alias y el idioma— al reutilizar lo ya resuelto; antes
       cambiar un alias no servía de nada sin rehacer las seiscientas contra la
       tienda. El remate del reloj —parar la música y
