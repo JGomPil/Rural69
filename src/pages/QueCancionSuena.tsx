@@ -58,7 +58,7 @@ export function QueCancionSuena() {
             va con el móvil en el bolsillo, cualquiera recoge el mando con «que suene aquí».
           </p>
           <p>
-            <strong>Se elige qué puede sonar.</strong> Con medio millar de canciones, «de todo» es
+            <strong>Se elige qué puede sonar.</strong> Con más de seiscientas canciones, «de todo» es
             una tómbola donde al del heavy le toca Camilo Sesto, así que en la pantalla de montar
             partida se puede acotar el montón, y van en tres grupos: por estilo —rock, heavy y hard
             rock, pop y baile, rap y reguetón—, por época —una década cada una, de los 50 a hoy, sin

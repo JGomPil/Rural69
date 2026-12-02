@@ -2680,7 +2680,9 @@
  {
   "id": 188261029,
   "titulo": "Whenever, Wherever",
-  "alias": [],
+  "alias": [
+   "Suerte"
+  ],
   "artista": "Shakira",
   "anyo": 2001,
   "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/03/db/c9/03dbc935-12c2-4922-51ff-76170883753a/mzaf_13989672290091509449.plus.aac.p.m4a",
@@ -6112,5 +6114,157 @@
   "estilo": "pop",
   "esp": false,
   "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/be/02/e4/be02e45d-e81a-09e8-4615-9e0f7cfe5ca7/mzaf_12139023665337301104.plus.aac.p.m4a"
+ },
+ {
+  "id": 217532827,
+  "titulo": "Coat of Many Colors",
+  "alias": [],
+  "artista": "Dolly Parton",
+  "anyo": 1971,
+  "estilo": "pop",
+  "esp": false,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ae/d2/c8/aed2c8b6-e128-eeac-9a3a-6a68f8df592b/mzaf_12713988576886515664.plus.aac.p.m4a"
+ },
+ {
+  "id": 1062400330,
+  "titulo": "Jolene",
+  "alias": [],
+  "artista": "Dolly Parton",
+  "anyo": 1973,
+  "estilo": "pop",
+  "esp": false,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fc/bf/b6/fcbfb6fa-5293-1bb8-f250-7feaf5183892/mzaf_10820724967096911306.plus.aac.p.m4a"
+ },
+ {
+  "id": 273166378,
+  "titulo": "9 to 5",
+  "alias": [],
+  "artista": "Dolly Parton",
+  "anyo": 1980,
+  "estilo": "pop",
+  "esp": false,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3d/f5/51/3df5513f-d143-3d14-e341-e198b6804605/mzaf_11966397977289304830.plus.aac.p.m4a"
+ },
+ {
+  "id": 1443293079,
+  "titulo": "Coward of the County",
+  "alias": [],
+  "artista": "Kenny Rogers",
+  "anyo": 1979,
+  "estilo": "pop",
+  "esp": false,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7d/8c/37/7d8c37b0-a19a-a229-763e-7f83b069b497/mzaf_15034017920978618737.plus.aac.p.m4a"
+ },
+ {
+  "id": 1011444350,
+  "titulo": "Mis muñecas",
+  "alias": [],
+  "artista": "Nosoträsh",
+  "anyo": 1997,
+  "estilo": "pop",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/93/d7/26/93d726ce-b852-f713-991e-bda2bdcc86d3/mzaf_411995523596517204.plus.aac.p.m4a"
+ },
+ {
+  "id": 1144947848,
+  "titulo": "Right Round",
+  "alias": [],
+  "artista": "Flo Rida",
+  "anyo": 2009,
+  "estilo": "urbano",
+  "esp": false,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/09/0d/91/090d9147-011e-fda2-af00-cc47c01b8ea7/mzaf_17823108314245621828.plus.aac.p.m4a"
+ },
+ {
+  "id": 158401743,
+  "titulo": "Salomé",
+  "alias": [],
+  "artista": "Chayanne",
+  "anyo": 1995,
+  "estilo": "pop",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ef/1c/18/ef1c18f6-fe9c-74a8-925e-bf894fcc1ef3/mzaf_5393365758740774093.plus.aac.p.m4a"
+ },
+ {
+  "id": 158401183,
+  "titulo": "Dejaría todo",
+  "alias": [],
+  "artista": "Chayanne",
+  "anyo": 1998,
+  "estilo": "pop",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8f/21/55/8f215529-ea6a-d604-5742-c647f0ae2c86/mzaf_319648680003843676.plus.aac.p.m4a"
+ },
+ {
+  "id": 1089564474,
+  "titulo": "Torero",
+  "alias": [],
+  "artista": "Chayanne",
+  "anyo": 2002,
+  "estilo": "pop",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7e/14/d0/7e14d09b-d3fb-6f9c-2d95-5e46afaa1424/mzaf_5770961361557827180.plus.aac.p.m4a"
+ },
+ {
+  "id": 1089564471,
+  "titulo": "Y tú te vas",
+  "alias": [],
+  "artista": "Chayanne",
+  "anyo": 2002,
+  "estilo": "pop",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f0/a3/c1/f0a3c1d8-7fbf-1189-3825-113ff0e47a06/mzaf_14037607811854102901.plus.aac.p.m4a"
+ },
+ {
+  "id": 915878847,
+  "titulo": "Si nos quedara poco tiempo",
+  "alias": [],
+  "artista": "Chayanne",
+  "anyo": 2007,
+  "estilo": "pop",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/06/53/f4/0653f4fa-b555-9f4b-b3c9-6d2716ffca28/mzaf_12365705878943921407.plus.aac.p.m4a"
+ },
+ {
+  "id": 1440914896,
+  "titulo": "Hero",
+  "alias": [],
+  "artista": "Enrique Iglesias",
+  "anyo": 2001,
+  "estilo": "pop",
+  "esp": false,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/99/00/d3/9900d399-6366-89a4-cb4d-b8d70d439eaf/mzaf_1464384098463082941.plus.aac.p.m4a"
+ },
+ {
+  "id": 1443751813,
+  "titulo": "Cuando me enamoro",
+  "alias": [],
+  "artista": "Enrique Iglesias",
+  "anyo": 2010,
+  "estilo": "pop",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ea/86/35/ea86357a-486a-48d0-a5a8-2066607397e1/mzaf_654275741523146972.plus.aac.p.m4a"
+ },
+ {
+  "id": 295619127,
+  "titulo": "Colgando en tus manos",
+  "alias": [],
+  "artista": "Carlos Baute y Marta Sánchez",
+  "anyo": 2008,
+  "estilo": "pop",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/13/4b/83/134b83b6-0b3d-25c9-6c80-638132cc780b/mzaf_1794202901959976138.plus.aac.p.m4a"
+ },
+ {
+  "id": 188261849,
+  "titulo": "Suerte",
+  "alias": [
+   "Whenever, Wherever"
+  ],
+  "artista": "Shakira",
+  "anyo": 2001,
+  "estilo": "pop",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/0b/c6/91/0bc69140-e8c8-07ba-d18c-70b76298d724/mzaf_13908437874271354692.plus.aac.p.m4a"
  }
 ]

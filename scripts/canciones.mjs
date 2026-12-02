@@ -318,7 +318,7 @@ const CANCIONES = [
   { titulo: 'Last Nite', artista: 'The Strokes', anyo: 2001 },
   { titulo: 'Clint Eastwood', artista: 'Gorillaz', anyo: 2001, extra: 'Gorillaz' },
   { titulo: 'Chop Suey!', artista: 'System of a Down', anyo: 2001 },
-  { titulo: 'Whenever, Wherever', artista: 'Shakira', anyo: 2001 },
+  { titulo: 'Whenever, Wherever', artista: 'Shakira', anyo: 2001, alias: ['Suerte'] },
   { titulo: 'Clocks', artista: 'Coldplay', anyo: 2002 },
   { titulo: 'Lose Yourself', artista: 'Eminem', anyo: 2002 },
   { titulo: 'By the Way', artista: 'Red Hot Chili Peppers', anyo: 2002 },
@@ -694,6 +694,38 @@ const CANCIONES = [
   { titulo: 'Hurt', artista: 'Johnny Cash', anyo: 2002 },
   { titulo: 'La camisa negra', artista: 'Juanes', anyo: 2004 },
   { titulo: 'Crazy', artista: 'Gnarls Barkley', anyo: 2006 },
+  // --- Las que pidió la casa -----------------------------------------
+  // Peticiones de la mesa, que para eso es su repertorio: el country de
+  // Dolly Parton y Kenny Rogers, el indie asturiano de Nosoträsh y la
+  // balada latina de las bodas —Chayanne, Enrique, Baute—. El country
+  // no tiene montón propio y cae en «pop y baile», que de las cuatro
+  // cosas que se piden en un salón es la que menos chirría.
+  //
+  // Del lote se queda fuera «The Gambler»: la tienda tiene la ficha pero
+  // ninguna de sus versiones trae previsualización en España, y sin los
+  // treinta segundos no hay nada que sonar.
+  { titulo: 'Coat of Many Colors', artista: 'Dolly Parton', anyo: 1971 },
+  { titulo: 'Jolene', artista: 'Dolly Parton', anyo: 1973 },
+  { titulo: '9 to 5', artista: 'Dolly Parton', anyo: 1980 },
+  { titulo: 'Coward of the County', artista: 'Kenny Rogers', anyo: 1979 },
+  { titulo: 'Mis muñecas', artista: 'Nosoträsh', anyo: 1997 },
+  { titulo: 'Right Round', artista: 'Flo Rida', anyo: 2009 },
+  { titulo: 'Salomé', artista: 'Chayanne', anyo: 1995 },
+  { titulo: 'Dejaría todo', artista: 'Chayanne', anyo: 1998 },
+  { titulo: 'Torero', artista: 'Chayanne', anyo: 2002 },
+  { titulo: 'Y tú te vas', artista: 'Chayanne', anyo: 2002 },
+  { titulo: 'Si nos quedara poco tiempo', artista: 'Chayanne', anyo: 2007 },
+  // En inglés, aunque Enrique esté en la lista de los que cantan en
+  // español: por eso lleva el `esp` a mano, como las de Shakira.
+  { titulo: 'Hero', artista: 'Enrique Iglesias', anyo: 2001, esp: false },
+  { titulo: 'Cuando me enamoro', artista: 'Enrique Iglesias', anyo: 2010 },
+  // La que conoce la mesa es la del dúo, y la búsqueda saca antes la
+  // suya a solas del mismo disco: aquí va el identificador a pelo.
+  { id: 295619127, titulo: 'Colgando en tus manos', artista: 'Carlos Baute y Marta Sánchez', anyo: 2008, esp: true },
+  // La misma canción que el «Whenever, Wherever» de más arriba, pero
+  // cantada en español y grabación aparte: es esta la que entra en el
+  // montón de «solo en español», donde la inglesa no puede estar.
+  { titulo: 'Suerte', artista: 'Shakira', anyo: 2001, esp: true, alias: ['Whenever, Wherever'] },
 ]
 
 /** Quita acentos, signos y mayúsculas: se compara lo que suena. */
@@ -767,7 +799,7 @@ function estiloDe(ficha, genero) {
 
 // Quién canta en español. Es por grupo porque casi siempre lo es, y la
 // ficha lleva `esp` cuando no: Shakira canta en los dos idiomas.
-const EN_ESPANOL = new Set(['091', 'Alaska y Dinarama', 'Alaska y los Pegamoides', 'Buena Vista Social Club', 'Diego Torres', 'Juan Luis Guerra', 'Azúcar Moreno', 'Fórmula V', 'Georgie Dann', 'Gipsy Kings', 'Isabel Pantoja', 'José Luis Perales', 'Juan y Junior', 'Los Chunguitos', 'Los Módulos', 'Los Payos', 'Los Pekenikes', 'Los Sirex', 'Luis Aguilé', 'M Clan', 'Mari Trini', 'Marisol', 'Miguel Gallardo', 'Pablo Abraira', 'Peret', 'Rocío Dúrcal', 'Sergio Dalma', 'Alejandro Sanz', 'Aitana & Ana Guerra', 'Amaral', 'Andrés Calamaro', 'Antonio Flores', 'Antonio Vega', 'Asfalto', 'Bad Bunny', 'Barón Rojo', 'Barricada', 'Bebe', 'Bizarrap', 'Burning', 'C. Tangana', 'Camilo Sesto', 'Carlos Vives & Shakira', 'Cecilia', 'Celtas Cortos', 'Chambao', 'Daddy Yankee', 'Danza Invisible', 'Don Omar', 'Duncan Dhu', 'Dúo Dinámico', 'El Canto del Loco', 'El Último de la Fila', 'Ella Baila Sola', 'Enrique Iglesias', 'Estopa', 'Extremoduro', 'Fito y Fitipaldis', 'Gabinete Caligari', 'Golpes Bajos', 'Héroes del Silencio', 'Hombres G', 'Ilegales', 'J Balvin', 'Jarabe de Palo', 'Jarcha', 'Jeanette', 'Joan Manuel Serrat', 'Joaquín Sabina', 'Juanes', 'Julio Iglesias', 'Karina', 'Karol G', 'La Oreja de Van Gogh', 'La Unión', 'Las Grecas', 'Las Ketchup', 'Leño', 'Los Brincos', 'Los Chichos', 'Los Diablos', 'Los Enanitos Verdes', 'Los Fabulosos Cadillacs', 'Los Planetas', 'Los Rodríguez', 'Los Ronaldos', 'Los Secretos', 'Los Suaves', 'Los Toreros Muertos', 'Los del Río', 'Loquillo y Trogloditas', 'Loquillo y Los Trogloditas', 'Love of Lesbian', 'Luis Eduardo Aute', 'Luis Fonsi', 'Luz Casal', 'Macaco', 'Maluma', 'Manolo Escobar', 'Marc Anthony', 'Marea', 'Massiel', 'Maná', 'Mecano', 'Medina Azahara', 'Melendi', 'Miguel Ríos', 'Mocedades', 'Morat', 'Mägo de Oz', 'Nacha Pop', 'Nena Daconte', 'Nino Bravo', 'Obús', 'Olé Olé', 'Pablo Alborán', 'Paco de Lucía', 'Pereza', 'Platero y Tú', 'Quevedo', 'Radio Futura', 'Raphael', 'Rata Blanca', 'Rocío Jurado', 'Romeo Santos', 'Rosalía', 'Rosana', 'Rosendo', 'Rozalén', 'Seguridad Social', 'Siniestro Total', 'Ska-P', 'Soda Stereo', 'Tequila', 'Triana', 'Vetusta Morla', 'Víctor Manuel', 'Ñu'])
+const EN_ESPANOL = new Set(['091', 'Alaska y Dinarama', 'Alaska y los Pegamoides', 'Buena Vista Social Club', 'Diego Torres', 'Juan Luis Guerra', 'Azúcar Moreno', 'Fórmula V', 'Georgie Dann', 'Gipsy Kings', 'Isabel Pantoja', 'José Luis Perales', 'Juan y Junior', 'Los Chunguitos', 'Los Módulos', 'Los Payos', 'Los Pekenikes', 'Los Sirex', 'Luis Aguilé', 'M Clan', 'Mari Trini', 'Marisol', 'Miguel Gallardo', 'Pablo Abraira', 'Peret', 'Rocío Dúrcal', 'Sergio Dalma', 'Alejandro Sanz', 'Aitana & Ana Guerra', 'Amaral', 'Andrés Calamaro', 'Antonio Flores', 'Antonio Vega', 'Asfalto', 'Bad Bunny', 'Barón Rojo', 'Barricada', 'Bebe', 'Bizarrap', 'Burning', 'C. Tangana', 'Camilo Sesto', 'Carlos Vives & Shakira', 'Cecilia', 'Celtas Cortos', 'Chambao', 'Chayanne', 'Daddy Yankee', 'Danza Invisible', 'Don Omar', 'Duncan Dhu', 'Dúo Dinámico', 'El Canto del Loco', 'El Último de la Fila', 'Ella Baila Sola', 'Enrique Iglesias', 'Estopa', 'Extremoduro', 'Fito y Fitipaldis', 'Gabinete Caligari', 'Golpes Bajos', 'Héroes del Silencio', 'Hombres G', 'Ilegales', 'J Balvin', 'Jarabe de Palo', 'Jarcha', 'Jeanette', 'Joan Manuel Serrat', 'Joaquín Sabina', 'Juanes', 'Julio Iglesias', 'Karina', 'Karol G', 'La Oreja de Van Gogh', 'La Unión', 'Las Grecas', 'Las Ketchup', 'Leño', 'Los Brincos', 'Los Chichos', 'Los Diablos', 'Los Enanitos Verdes', 'Los Fabulosos Cadillacs', 'Los Planetas', 'Los Rodríguez', 'Los Ronaldos', 'Los Secretos', 'Los Suaves', 'Los Toreros Muertos', 'Los del Río', 'Loquillo y Trogloditas', 'Loquillo y Los Trogloditas', 'Love of Lesbian', 'Luis Eduardo Aute', 'Luis Fonsi', 'Luz Casal', 'Macaco', 'Maluma', 'Manolo Escobar', 'Marc Anthony', 'Marea', 'Massiel', 'Maná', 'Mecano', 'Medina Azahara', 'Melendi', 'Miguel Ríos', 'Mocedades', 'Morat', 'Mägo de Oz', 'Nacha Pop', 'Nena Daconte', 'Nino Bravo', 'Nosoträsh', 'Obús', 'Olé Olé', 'Pablo Alborán', 'Paco de Lucía', 'Pereza', 'Platero y Tú', 'Quevedo', 'Radio Futura', 'Raphael', 'Rata Blanca', 'Rocío Jurado', 'Romeo Santos', 'Rosalía', 'Rosana', 'Rosendo', 'Rozalén', 'Seguridad Social', 'Siniestro Total', 'Ska-P', 'Soda Stereo', 'Tequila', 'Triana', 'Vetusta Morla', 'Víctor Manuel', 'Ñu'])
 
 function enEspanyol(ficha) {
   return ficha.esp ?? EN_ESPANOL.has(ficha.artista)
@@ -880,7 +912,14 @@ const fallos = []
 for (const ficha of prueba ? CANCIONES.slice(0, 12) : CANCIONES) {
   const hecha = rehacerTodo ? null : yaHechas.find((x) => x.titulo === ficha.titulo && x.artista === ficha.artista)
   if (hecha) {
-    salida.push({ ...hecha, puntos: '··', album: '(ya estaba)' })
+    // De lo ya resuelto se conserva lo que vino de la tienda —el
+    // identificador y la previsualización— pero lo escrito a mano se
+    // vuelve a leer de la ficha: si no, añadir un alias aquí no servía
+    // de nada sin rehacer el JSON entero contra la tienda, que son
+    // seiscientas peticiones y dos horas de descansos. El `estilo` no
+    // se toca, que ese depende del género que dio la tienda y eso ya no
+    // lo tenemos.
+    salida.push({ ...hecha, alias: ficha.alias ?? [], esp: enEspanyol(ficha), puntos: '··', album: '(ya estaba)' })
     continue
   }
   const r = await resuelve(ficha)

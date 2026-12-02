@@ -435,7 +435,7 @@ rodado, saldrá solo durante la escapada, igual que el panel.
       cero para la música y la ronda sigue abierta, que la gente no deja de decir
       títulos porque pite un teléfono.
       (`src/lib/juegos/musica.ts`, `bandas.ts`, `bandas.json`)
-- [x] **¿Qué canción suena?** El mismo juego con otro repertorio: 609 canciones de
+- [x] **¿Qué canción suena?** El mismo juego con otro repertorio: 624 canciones de
       pop y rock, del rock and roll a hoy, un tercio en español y un tercio de rock
       duro, heavy y grunge, por `scripts/canciones.mjs`. Se puede acotar lo que suena,
       en tres grupos: por estilo —rock, heavy, pop, rap y reguetón—, por época —seis
@@ -448,7 +448,16 @@ rodado, saldrá solo durante la escapada, igual que el panel.
       acierto vale de uno a tres, lo elige el que apunta: solo el título, título y
       grupo, o además cantarla o bailarla. Reloj de 45, 30, 15, 10 o 5 segundos —o
       sin reloj— y de 5 a 50 rondas; por defecto 30 segundos y 15 canciones, que una
-      conocida se saca en cuatro segundos. El remate del reloj —parar la música y
+      conocida se saca en cuatro segundos. Las quince últimas las pidió la casa:
+      Dolly Parton, Kenny Rogers, Nosoträsh, cinco de Chayanne, el «Hero» y el
+      «Cuando me enamoro» de Enrique, el «Colgando en tus manos» del dúo con Marta
+      Sánchez y el «Suerte» de Shakira, que es el «Whenever, Wherever» en español y
+      entra donde la inglesa no puede, en el montón de las españolas. De lo pedido
+      solo se cayó «The Gambler»: la tienda la tiene fichada pero sin
+      previsualización en España. El script vuelve a leer de la ficha lo que se
+      escribe a mano —los alias y el idioma— al reutilizar lo ya resuelto; antes
+      cambiar un alias no servía de nada sin rehacer las seiscientas contra la
+      tienda. El remate del reloj —parar la música y
       tocar el timbre— ya no depende de que haya un temporizador vivo en el segundo
       exacto: con la pantalla apagada se congelan y la canción se quedaba sonando con
       el reloj a cero, así que lo dispara también el propio sonido. Las reglas y las
