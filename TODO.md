@@ -435,7 +435,7 @@ rodado, saldrá solo durante la escapada, igual que el panel.
       cero para la música y la ronda sigue abierta, que la gente no deja de decir
       títulos porque pite un teléfono.
       (`src/lib/juegos/musica.ts`, `bandas.ts`, `bandas.json`)
-- [x] **¿Qué canción suena?** El mismo juego con otro repertorio: 624 canciones de
+- [x] **¿Qué canción suena?** El mismo juego con otro repertorio: 640 canciones de
       pop y rock, del rock and roll a hoy, un tercio en español y un tercio de rock
       duro, heavy y grunge, por `scripts/canciones.mjs`. Se puede acotar lo que suena,
       en tres grupos: por estilo —rock, heavy, pop, rap y reguetón—, por época —seis
@@ -467,7 +467,17 @@ rodado, saldrá solo durante la escapada, igual que el panel.
       Sánchez y el «Suerte» de Shakira, que es el «Whenever, Wherever» en español y
       entra donde la inglesa no puede, en el montón de las españolas. De lo pedido
       solo se cayó «The Gambler»: la tienda la tiene fichada pero sin
-      previsualización en España. El script vuelve a leer de la ficha lo que se
+      previsualización en España. En la segunda tanda pidió veintinueve y ya estaban
+      trece: entraron dieciséis —más pop español de los ochenta, la verbena, tres de
+      tuna y dos de la guardería—. Tres nombres no eran los de la ficha y van como
+      alias, que es como se gritan: «tengo un tractor amarillo», «semos las niñas del
+      colegio de la Saye» y «100 gaviotas»; y el «Club de navajas» de Mecano es «Cruz
+      de navajas». Cinco van por identificador a pelo: las tres de tuna —la tienda
+      tiene «Fonseca» escrita «Foneseca», y así las tres salen con el mismo grupo
+      detrás—, el «Vamos a contar mentiras» y el «Con las manos en la masa». Lo del
+      identificador salió de descubrir que el BUSCADOR de la tienda miente en
+      `previewUrl`: devuelve vacío lo que, mirado de frente con `/lookup`, sí tiene
+      los treinta segundos. El script vuelve a leer de la ficha lo que se
       escribe a mano —los alias y el idioma— al reutilizar lo ya resuelto; antes
       cambiar un alias no servía de nada sin rehacer las seiscientas contra la
       tienda. El remate del reloj —parar la música y

@@ -1700,7 +1700,9 @@
  {
   "id": 101015677,
   "titulo": "Cien gaviotas",
-  "alias": [],
+  "alias": [
+   "100 gaviotas"
+  ],
   "artista": "Duncan Dhu",
   "anyo": 1986,
   "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/44/d0/61/44d061b5-fff9-b731-acd3-72226dc3e950/mzaf_1094342257237200114.plus.aac.p.m4a",
@@ -6266,5 +6268,173 @@
   "estilo": "pop",
   "esp": true,
   "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/0b/c6/91/0bc69140-e8c8-07ba-d18c-70b76298d724/mzaf_13908437874271354692.plus.aac.p.m4a"
+ },
+ {
+  "id": 1559885440,
+  "titulo": "Hoy no me puedo levantar",
+  "alias": [],
+  "artista": "Mecano",
+  "anyo": 1981,
+  "estilo": "pop",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5b/b0/57/5bb05702-a694-8d52-35c6-fe6f4b3d6483/mzaf_11332026728941791130.plus.aac.p.m4a"
+ },
+ {
+  "id": 1559520594,
+  "titulo": "Cruz de navajas",
+  "alias": [],
+  "artista": "Mecano",
+  "anyo": 1986,
+  "estilo": "pop",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/12/f2/76/12f27680-dc1b-da58-cac8-c25fadb103f3/mzaf_1165441943598444404.plus.aac.p.m4a"
+ },
+ {
+  "id": 111272590,
+  "titulo": "Voy a pasármelo bien",
+  "alias": [],
+  "artista": "Hombres G",
+  "anyo": 1985,
+  "estilo": "pop",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f6/6d/c1/f66dc1bc-ad43-b43e-1eab-18cd748314ac/mzaf_11088998519566055614.plus.aac.p.m4a"
+ },
+ {
+  "id": 1352342984,
+  "titulo": "Feo, fuerte y formal",
+  "alias": [],
+  "artista": "Loquillo y Los Trogloditas",
+  "anyo": 2001,
+  "estilo": "rock",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/aa/58/7d/aa587da4-c059-7f4f-b34a-75b4589ace8f/mzaf_17091446587292823.plus.aac.p.m4a"
+ },
+ {
+  "id": 101218393,
+  "titulo": "Acuarela",
+  "alias": [],
+  "artista": "Seguridad Social",
+  "anyo": 1989,
+  "estilo": "rock",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/62/49/b6/6249b614-135d-9edb-2148-3c32cb83d7ed/mzaf_15514639536294462872.plus.aac.p.m4a"
+ },
+ {
+  "id": 79380502,
+  "titulo": "Quiero tener tu presencia",
+  "alias": [],
+  "artista": "Seguridad Social",
+  "anyo": 1993,
+  "estilo": "rock",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e6/ba/0c/e6ba0caf-6c7b-85e3-e556-64959a044330/mzaf_14559853263021201237.plus.aac.p.m4a"
+ },
+ {
+  "id": 1315218782,
+  "titulo": "Tractor amarillo",
+  "alias": [
+   "Tengo un tractor amarillo"
+  ],
+  "artista": "Zapato Veloz",
+  "anyo": 1992,
+  "estilo": "pop",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/3d/20/3b/3d203bb1-3aa6-4c96-d4ea-463edcaae5c7/mzaf_10090059667023599313.plus.aac.p.m4a"
+ },
+ {
+  "id": 40792865,
+  "titulo": "Qué güeno que estoy",
+  "alias": [],
+  "artista": "Mojinos Escozios",
+  "anyo": 2001,
+  "estilo": "rock",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/d1/de/b3/d1deb321-816d-a62c-fcb6-2eaf3df8156e/mzaf_13558107194565298108.plus.aac.p.m4a"
+ },
+ {
+  "id": 118182333,
+  "titulo": "Las niñas de la Saye",
+  "alias": [
+   "Semos las niñas del colegio de la Saye"
+  ],
+  "artista": "Mojinos Escozios",
+  "anyo": 2004,
+  "estilo": "rock",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/08/44/1b/08441b17-5d57-200c-0699-cdec08030869/mzaf_2020410588875704062.plus.aac.p.m4a"
+ },
+ {
+  "id": 1600238274,
+  "titulo": "Estando contigo",
+  "alias": [
+   "Estando contigo me siento feliz"
+  ],
+  "artista": "Marisol",
+  "anyo": 1961,
+  "estilo": "pop",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/aa/33/65/aa336578-558d-f919-943a-a60198535474/mzaf_886327073560608432.plus.aac.p.m4a"
+ },
+ {
+  "id": 287623067,
+  "titulo": "Tuna compostelana",
+  "alias": [
+   "Compostelana"
+  ],
+  "artista": "Tuna Universitaria Compostelana",
+  "anyo": 1995,
+  "estilo": "pop",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/ac/b2/2c/acb22c30-4018-20e1-c92a-ed6bd95353a0/mzaf_1975122399423182122.plus.aac.p.m4a"
+ },
+ {
+  "id": 287623088,
+  "titulo": "Clavelitos",
+  "alias": [],
+  "artista": "Tuna Universitaria Compostelana",
+  "anyo": 1995,
+  "estilo": "pop",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/a7/9d/a2/a79da2b9-a222-65b0-4711-afda34899652/mzaf_2753619523753321425.plus.aac.p.m4a"
+ },
+ {
+  "id": 287623121,
+  "titulo": "Fonseca",
+  "alias": [],
+  "artista": "Tuna Universitaria Compostelana",
+  "anyo": 1995,
+  "estilo": "pop",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/56/6f/6d/566f6d84-4df8-e596-30ce-d6b0a5979e76/mzaf_10503712260672914478.plus.aac.p.m4a"
+ },
+ {
+  "id": 834210884,
+  "titulo": "El patio de mi casa",
+  "alias": [],
+  "artista": "CantaJuego",
+  "anyo": 2014,
+  "estilo": "pop",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0b/b0/da/0bb0daf9-46a2-76b7-665a-37517edf67c8/mzaf_10197502762948729659.plus.aac.p.m4a"
+ },
+ {
+  "id": 378298919,
+  "titulo": "Vamos a contar mentiras",
+  "alias": [],
+  "artista": "CantaJuego",
+  "anyo": 2009,
+  "estilo": "pop",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/27/fc/8e/27fc8ec5-e59c-9907-0408-50b8f1e36107/mzaf_13241718664455587292.plus.aac.p.m4a"
+ },
+ {
+  "id": 1477749502,
+  "titulo": "Con las manos en la masa",
+  "alias": [],
+  "artista": "Vainica Doble y Joaquín Sabina",
+  "anyo": 1984,
+  "estilo": "pop",
+  "esp": true,
+  "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/62/9c/c8/629cc8a9-b874-78d7-4a6d-6c6a1bfee2bc/mzaf_3096090344290662896.plus.aac.p.m4a"
  }
 ]
