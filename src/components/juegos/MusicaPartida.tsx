@@ -98,6 +98,15 @@ export function MusicaPartida({
    * del «lo puse a cinco segundos y no paró».
    */
   const seAcabo = useRef(-1)
+  /**
+   * Cuándo empezó a sonar esto, por el reloj de este móvil. Es la última
+   * red, y la que no depende de nada: si la partida se queda sin `fin`
+   * —un envío que no llega, un eco que la devuelve atrás—, no hay cuenta
+   * atrás que rematar y la canción se quedaba dando vueltas para
+   * siempre. Con esto, diez segundos son diez segundos aunque no haya
+   * reloj en la pantalla. Cero es «no ha sonado todavía».
+   */
+  const arrancoEn = useRef(0)
 
   const soyModerador = aSolas || (miPerfil !== null && partida.moderador?.perfil === miPerfil)
   /**
@@ -173,6 +182,7 @@ export function MusicaPartida({
   useEffect(() => {
     setAQuien(null)
     setHaSonado(false)
+    arrancoEn.current = 0
   }, [pista.id, partida.fase])
 
   // Y al salir de la pantalla tampoco se queda nada colgando.
@@ -294,6 +304,7 @@ export function MusicaPartida({
         onPlay={() => {
           setSonando(true)
           setHaSonado(true)
+          arrancoEn.current = Date.now()
           // El reloj de la ronda empieza aquí, cuando suena de verdad.
           // Si ya estaba andando, `arrancaElReloj` devuelve la misma
           // partida y no hay nada que contar a los demás.
@@ -307,8 +318,20 @@ export function MusicaPartida({
           // duermen pero el sonido sigue dando vueltas; el propio
           // sonido, en cambio, avisa cada cuarto de segundo mientras
           // suena, y eso no se duerme. Pasado el tiempo, corta.
-          if (partida.fase !== 'sonando') return
-          if (partida.fin === null || seAcabo.current === partida.fin) return
+          if (partida.fase !== 'sonando' || destapada) return
+          // Y la red de debajo: hay tiempo puesto pero la partida no
+          // tiene cuenta atrás, así que se corta por el reloj de este
+          // móvil. No debería pasar nunca —`arrancaElReloj` la pone al
+          // sonar—, pero cuando pasaba, la canción no la paraba nadie.
+          // Las escuchas de «otra vez» llevan su propio corte y aquí no
+          // se tocan.
+          if (partida.fin === null) {
+            if (partida.segundos <= 0 || corte.current !== null || arrancoEn.current === 0) return
+            if (Date.now() - arrancoEn.current <= partida.segundos * 1000) return
+            audio.current?.pause()
+            return
+          }
+          if (seAcabo.current === partida.fin) return
           if (restanteDe(partida, desfase) > 0) return
           remata()
         }}

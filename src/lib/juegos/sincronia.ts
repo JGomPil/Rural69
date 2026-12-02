@@ -16,7 +16,12 @@
 //     en cada toque. Se reconoce por la hora exacta del envío, no por
 //     quién lo firma: dos aparatos de la misma persona —el móvil y el
 //     portátil— llevan la misma firma, y mirando solo la firma el
-//     segundo se quedaba congelado.
+//     segundo se quedaba congelado. Y se guardan las horas de los
+//     ÚLTIMOS envíos, no solo la del último: dos toques seguidos y el
+//     eco del primero llegaba cuando ya iba por el segundo, no se
+//     reconocía como mío y me devolvía la partida a como estaba hacía
+//     medio segundo. En el «¿Qué canción suena?» eso borraba la cuenta
+//     atrás y dejaba la canción sonando sin que nada la parase.
 //   · El desfase de relojes. La cuenta atrás viaja como un instante
 //     («esto se acaba a las 23:04:11»), no como «quedan 30 segundos»,
 //     porque dos móviles no tienen la misma hora. Al recibir se mide la
@@ -73,6 +78,26 @@ export interface Trastos<T> {
   todosJuegan?: boolean
 }
 
+/**
+ * Cuántos envíos propios se recuerdan. Diez son de sobra: un eco tarda
+ * un parpadeo, no una partida, y así tampoco crece sin fin en una
+ * partida de cincuenta rondas.
+ */
+const RECUERDO = 10
+
+/** Apunta la hora de un envío propio y olvida las más viejas. */
+export function apunta(mios: number[], emitido: number): number[] {
+  return [...mios, emitido].slice(-RECUERDO)
+}
+
+/**
+ * ¿Esto que llega es el eco de algo que escribí yo? Se compara con la
+ * hora exacta del envío, que es única por toque.
+ */
+export function esMio(mios: number[], emitido: number | undefined): boolean {
+  return typeof emitido === 'number' && mios.includes(emitido)
+}
+
 export function useMesa<T extends Estado>(
   juego: string,
   miPerfil: string | null,
@@ -94,8 +119,13 @@ export function useMesa<T extends Estado>(
   useEffect(() => {
     puedoTocarRef.current = puedoTocar
   }, [puedoTocar])
-  /** La hora del último envío propio: así se reconoce el eco sin equivocarse. */
-  const ultimoEnvio = useRef(0)
+  /**
+   * Las horas de mis últimos envíos, para reconocer mi propio eco aunque
+   * llegue tarde. Una sola no bastaba: montar la partida y arrancar el
+   * reloj son dos toques en el mismo parpadeo, y el eco del primero
+   * aterrizaba cuando `ultimoEnvio` ya era el del segundo.
+   */
+  const misEnvios = useRef<number[]>([])
   /**
    * La hora de la partida que tengo ahora mismo. Una lectura puede venir
    * de hace medio segundo y llegar después de un toque mío, y entonces no
@@ -196,8 +226,9 @@ export function useMesa<T extends Estado>(
             return
           }
           const fila = aviso.new as unknown as Fila<T>
-          // El eco de lo que acabo de escribir yo: ni caso.
-          if (fila.state?.emitido === ultimoEnvio.current) return
+          // El eco de lo que he escrito yo: ni caso, aunque sea de dos
+          // toques atrás.
+          if (esMio(misEnvios.current, fila.state?.emitido)) return
           recoge(fila, true)
           setASolas(false)
         },
@@ -222,7 +253,7 @@ export function useMesa<T extends Estado>(
     async (p: T, nuevoDuenyo = false) => {
       if (!miPerfil) return
       const sellada = { ...p, emitido: Date.now() }
-      ultimoEnvio.current = sellada.emitido
+      misEnvios.current = apunta(misEnvios.current, sellada.emitido)
       miHora.current = sellada.emitido
       // Lo que escribo yo va con mi reloj: contra mí mismo no hay desfase.
       setDesfase(0)

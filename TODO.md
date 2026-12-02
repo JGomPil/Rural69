@@ -448,7 +448,16 @@ rodado, saldrá solo durante la escapada, igual que el panel.
       acierto vale de uno a tres, lo elige el que apunta: solo el título, título y
       grupo, o además cantarla o bailarla. Reloj de 45, 30, 15, 10 o 5 segundos —o
       sin reloj— y de 5 a 50 rondas; por defecto 30 segundos y 15 canciones, que una
-      conocida se saca en cuatro segundos. Las quince últimas las pidió la casa:
+      conocida se saca en cuatro segundos. El reloj que no paraba la música era
+      el eco de la mesa compartida: se reconocía por la hora del ÚLTIMO envío y
+      nada más, así que de dos toques en el mismo parpadeo —montar la partida y
+      arrancar la cuenta atrás al empezar a sonar— el eco del primero llegaba
+      después del segundo, no se reconocía como propio y devolvía la partida a
+      como estaba. Se quedaba sin `fin`: desaparecía la cuenta atrás y la canción
+      daba vueltas para siempre. Ahora se guardan las horas de los diez últimos
+      envíos, y por debajo hay una red que no depende de nada: con tiempo puesto
+      pero sin cuenta atrás, la música se corta por el reloj del propio móvil.
+      Reproducido y comprobado en el navegador con la pantalla de verdad. Las quince últimas las pidió la casa:
       Dolly Parton, Kenny Rogers, Nosoträsh, cinco de Chayanne, el «Hero» y el
       «Cuando me enamoro» de Enrique, el «Colgando en tus manos» del dúo con Marta
       Sánchez y el «Suerte» de Shakira, que es el «Whenever, Wherever» en español y
