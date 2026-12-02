@@ -550,14 +550,19 @@ rodado, saldrá solo durante la escapada, igual que el panel.
 - [ ] Pasar `supabase/24_terminar_entre_todos.sql` en el SQL Editor. Sin él, en el
       «¿Quién soy?» solo el que empezó puede terminar la partida, y a los demás el botón
       les miente: se les vacía la pantalla y la partida sigue viva para el resto.
-- [ ] Pasar `supabase/26_contacto_casa.sql` en el SQL Editor. Sin él, al guardar una
-      casa sale «falta pasar 26_contacto_casa.sql»: son las tres columnas nuevas
-      (segundo enlace, teléfono y correo de contacto).
-- [ ] Pasar `supabase/25_preguntas_trivial.sql` en el SQL Editor. Sin él el Trivial se
-      juega igual con las 1.523 de serie, pero no se pueden añadir preguntas nuevas.
+      Este no se puede comprobar desde fuera como los otros dos: no crea tabla ni
+      columna, cambia la política de BORRADO de `game_sessions`, y la única forma de
+      verla es entrar con una cuenta del grupo e intentar borrar una partida de verdad.
+- [x] Pasar `supabase/26_contacto_casa.sql` en el SQL Editor. Comprobado contra la base
+      de datos el 02/12/2026: las tres columnas (`url2`, `contact_phone`,
+      `contact_email`) están en `houses`.
+- [x] Pasar `supabase/25_preguntas_trivial.sql` en el SQL Editor. Comprobado contra la
+      base de datos el 02/12/2026: la tabla `trivia_questions` existe con sus columnas.
 - [ ] Volver a desplegar la *Edge Function* `avisar` (panel → Edge Functions →
       avisar → Code → pegar `supabase/functions/avisar/index.ts` → Deploy). Sin
       esto, ni el silencio de noche ni el número del icono con la app cerrada.
+      Tampoco se comprueba desde fuera: llamarla para ver si está al día mandaría
+      avisos de verdad a los móviles del grupo.
 
 ## Fase 23 · La portada se elige, y las de antes se pueden apuntar ✅
 
